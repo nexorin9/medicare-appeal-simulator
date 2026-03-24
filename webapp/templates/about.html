@@ -1,0 +1,144 @@
+{% extends "layout.html" %}
+
+{% block title %}关于 - 医保申诉模拟器{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>关于本项目</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 100px; height: 100px;">
+                        <i class="bi bi-shield-check display-4 text-primary"></i>
+                    </div>
+                    <h2 class="fw-bold">医保申诉模拟器</h2>
+                    <p class="text-muted">AI 辅助医院提高医保申诉成功率</p>
+                    <span class="badge bg-secondary">版本 {{ version }}</span>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">项目介绍</h6>
+                        <p>
+                            医保申诉模拟器是一个基于 AI 技术的智能辅助工具，旨在帮助医疗机构提高医保拒付申诉的成功率。
+                        </p>
+                        <p>
+                            系统通过自然语言处理和规则引擎技术，自动分析拒付通知，生成申诉策略，并提供辩论模拟训练。
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">功能特性</h6>
+                        <ul class="mb-0">
+                            <li><i class="bi bi-check-circle text-success me-2"></i>智能解析拒付通知</li>
+                            <li><i class="bi bi-check-circle text-success me-2"></i>规则匹配与深度分析</li>
+                            <li><i class="bi bi-check-circle text-success me-2"></i>申诉策略自动生成</li>
+                            <li><i class="bi bi-check-circle text-success me-2"></i>AI 辩论模拟训练</li>
+                            <li><i class="bi bi-check-circle text-success me-2"></i>历史案例检索</li>
+                            <li><i class="bi bi-check-circle text-success me-2"></i>统计数据可视化</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">技术栈</h6>
+                        <div class="d-flex flex-wrap gap-2 mb-0">
+                            <span class="badge bg-primary">Python</span>
+                            <span class="badge bg-primary">Flask</span>
+                            <span class="badge bg-success">SQLite</span>
+                            <span class="badge bg-info">LLM</span>
+                            <span class="badge bg-warning">Bootstrap</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">快速链接</h6>
+                        <div class="d-flex flex-column">
+                            <a href="/" class="text-decoration-none"><i class="bi bi-house me-2"></i>返回首页</a>
+                            <a href="/upload" class="text-decoration-none"><i class="bi bi-cloud-upload me-2"></i>上传文件</a>
+                            <a href="/debate" class="text-decoration-none"><i class="bi bi-chat-text me-2"></i>辩论模拟</a>
+                            <a href="/statistics" class="text-decoration-none"><i class="bi bi-graph-up me-2"></i>统计信息</a>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="alert alert-light border">
+                    <h6 class="fw-bold mb-2">免责声明</h6>
+                    <p class="mb-2">
+                        本系统仅供医院内部使用，所有分析结果仅供参考，不构成最终的法律或医疗建议。
+                    </p>
+                    <p class="mb-0">
+                        医保政策 frequent 更新，请以医保部门最新规定为准。
+                    </p>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted mb-2">&copy; 2026 医保申诉模拟器</p>
+                    <p class="small text-muted">
+                        本项目由 XUNHUAN MED3 项目组开发维护
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 开发者信息 -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-code-slash me-2"></i>开发者信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">项目结构</h6>
+                        {% raw %}
+                        <pre class="small bg-light p-3 rounded mb-0 code-block">medicare-appeal-simulator/
+├── bin/                  # CLI 工具
+├── data/                 # 数据文件
+│   ├── mock_data/       # 示例数据
+│   └── policy_rules/    # 规则库
+├── src/                  # 源代码
+│   ├── analyzer/        # 分析模块
+│   ├── generator/       # 生成模块
+│   ├── parser/          # 解析模块
+│   ├── storage/         # 存储模块
+│   └── utils/           # 工具函数
+├── tests/                # 测试文件
+├── webapp/               # Web 应用
+│   ├── api/             # API 路由
+│   ├── routes/          # 页面路由
+│   └── templates/       # 模板文件
+├── docs/                 # 文档
+├── logs/                 # 日志
+└── scripts/              # 脚本文件</pre>
+                        {% endraw %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">运行方式</h6>
+                        <div class="small bg-light p-3 rounded mb-2">
+                            <strong>启动 Web 服务：</strong><br>
+                            <code>python webapp/app.py</code><br>
+                            <span class="text-muted">访问 http://127.0.0.1:5000</span>
+                        </div>
+                        <div class="small bg-light p-3 rounded mb-2">
+                            <strong>运行 CLI 工具：</strong><br>
+                            <code>python bin/claim_appeal.py --help</code>
+                        </div>
+                        <div class="small bg-light p-3 rounded">
+                            <strong>运行测试：</strong><br>
+                            {% raw %}<code>pytest tests/</code>{% endraw %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

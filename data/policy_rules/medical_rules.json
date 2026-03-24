@@ -1,0 +1,122 @@
+{
+  "version": "1.0.0",
+  "description": "医疗行为相关医保拒付规则库",
+  "rules": [
+    {
+      "id": "MED001",
+      "name": "非适应症治疗",
+      "type": "medical_necessity",
+      "keywords": ["非适应症", "超适应症", "治疗不当", "治疗错误"],
+      "match_patterns": ["非适应症.*治疗", "超适应症.*治疗", "治疗.*不当", "治疗.*错误"],
+      "response_template": "治疗项目超出适应症范围，医保不予支付。",
+      "reference_clauses": ["《临床诊疗指南》第X版", "《医保药品目录》限定支付条款"],
+      "appeal_arguments": ["说明治疗的医学必要性", "提供患者特殊病情记录", "引用循证医学证据"],
+      "required_materials": ["治疗方案记录", "医学必要性说明", "患者知情同意书"]
+    },
+    {
+      "id": "MED002",
+      "name": "治疗记录不完整",
+      "type": "treatment_document",
+      "keywords": ["治疗记录", "治疗志", "治疗缺项", "治疗缺失"],
+      "match_patterns": ["治疗记录.*不全", "治疗.*记录.*缺失", "治疗志.*不完整", "缺治疗.*记录"],
+      "response_template": "治疗记录不完整，无法证明治疗的必要性和合理性。",
+      "reference_clauses": ["《病历书写基本规范》第X条", "《医疗质量安全核心制度》第X条"],
+      "appeal_arguments": ["说明治疗的紧急性", "提供替代性治疗记录", "引用护理记录证明治疗实施"],
+      "required_materials": ["完整治疗记录", "治疗计划", "治疗执行记录"]
+    },
+    {
+      "id": "MED003",
+      "name": "医疗行为无记录",
+      "type": "document_missing",
+      "keywords": ["未记录", "无记录", "缺失记录", "缺记录"],
+      "match_patterns": [".*未记录", ".*无记录", "记录.*缺失", "缺.*记录"],
+      "response_template": "重要的医疗行为无记录，违反医疗规范。",
+      "reference_clauses": ["《病历书写基本规范》第X条", "《医疗质量安全核心制度》第X条"],
+      "appeal_arguments": ["说明紧急情况下的救治行为", "提供其他佐证记录", "引用医疗设备自动记录"],
+      "required_materials": ["情况说明", "替代性证据", "医疗设备记录（如适用）"]
+    },
+    {
+      "id": "MED004",
+      "name": "违反临床路径",
+      "type": "clinical_pathway",
+      "keywords": ["临床路径", "路径违背", "路径偏差", "路径变异"],
+      "match_patterns": ["违反.*临床路径", "路径.*违背", "路径.*偏差", "路径.*变异"],
+      "response_template": "治疗行为违反临床路径，需提供变异原因说明。",
+      "reference_clauses": ["《临床路径管理指南》第X版", "《医疗质量安全核心制度》第X条"],
+      "appeal_arguments": ["说明病情变化导致的路径变异", "提供变异原因分析", "引用医学指南"],
+      "required_materials": ["临床路径记录", "变异原因说明", "病程记录"]
+    },
+    {
+      "id": "MED005",
+      "name": "过度治疗",
+      "type": "excessive_treatment",
+      "keywords": ["过度治疗", "重复治疗", "不必要的治疗", "治疗过度"],
+      "match_patterns": ["过度治疗", "重复治疗.*不合理", "不必要.*治疗", "治疗.*过度"],
+      "response_template": "治疗项目被认为是过度治疗，需提供医学必要性证明。",
+      "reference_clauses": ["《临床诊疗指南》第X版", "医疗合理治疗指南"],
+      "appeal_arguments": ["提供每次治疗的明确指征", "说明病情变化需要重复治疗", "引用治疗效果记录"],
+      "required_materials": ["治疗申请单", "治疗指征记录", "治疗效果评估"]
+    },
+    {
+      "id": "MED006",
+      "name": "手术指征不明确",
+      "type": "surgical_indication",
+      "keywords": ["手术指征", "手术适应症", "手术理由", "缺手术指征"],
+      "match_patterns": ["手术指征.*不明确", "手术.*适应症.*不全", "缺手术指征", "手术.*理由.*不足"],
+      "response_template": "手术指征不明确，无法证明手术的必要性。",
+      "reference_clauses": ["《临床诊疗指南》第X版", "《医疗质量安全核心制度》第X条"],
+      "appeal_arguments": ["提供完整的术前评估记录", "说明手术的紧急性", "引用影像学和检查记录"],
+      "required_materials": ["术前评估记录", "影像学检查", "手术指征说明"]
+    },
+    {
+      "id": "MED007",
+      "name": "治疗时机不当",
+      "type": "timing",
+      "keywords": ["时机不当", "延误治疗", "过早治疗", "治疗时机"],
+      "match_patterns": ["时机.*不当", "延误.*治疗", "过早.*治疗", "治疗时机.*错误"],
+      "response_template": "治疗时机被认为是不当的，需提供医学必要性证明。",
+      "reference_clauses": ["《临床诊疗指南》第X版", "医疗质量评估规范"],
+      "appeal_arguments": ["说明治疗时机的特殊原因", "提供病情变化记录", "引用医学指南"],
+      "required_materials": ["病情变化记录", "治疗决策记录", "医学指南引用"]
+    },
+    {
+      "id": "MED008",
+      "name": "医疗行为与诊断不符",
+      "type": "diagnosis_treatment_mismatch",
+      "keywords": ["不符", "不一致", "诊断Treatment mismatch", "治疗与诊断"],
+      "match_patterns": ["诊断.*治疗.*不符", "不一致.*诊断.*治疗", "治疗.*与.*诊断.*不符"],
+      "response_template": "治疗行为与诊断不符，需提供合理性解释。",
+      "reference_clauses": ["《临床诊疗指南》第X版", "医疗质量评估规范"],
+      "appeal_arguments": ["说明治疗的对症性质", "提供诊断变更记录", "引用病情进展记录"],
+      "required_materials": ["诊断记录", "治疗记录", "合理性说明"]
+    },
+    {
+      "id": "MED009",
+      "name": "未履行告知义务",
+      "type": "informed_decision",
+      "keywords": ["未告知", "未履行", "告知缺失", "知情同意缺失"],
+      "match_patterns": ["未履行.*告知义务", "告知.*缺失", "知情同意.*缺失", "未告知.*风险"],
+      "response_template": "未履行告知义务，违反医疗规范。",
+      "reference_clauses": ["《医疗机构管理条例》第X条", "《医疗质量安全核心制度》第X条"],
+      "appeal_arguments": ["说明紧急情况下的救治行为", "提供术后补告知记录", "引用家属确认记录"],
+      "required_materials": ["告知记录", "知情同意书", "情况说明"]
+    },
+    {
+      "id": "MED010",
+      "name": "医疗行为缺乏依据",
+      "type": "medical_evidence",
+      "keywords": ["缺乏依据", "无依据", "无指征", "无证据"],
+      "match_patterns": ["缺乏.*依据", "无.*依据", "无指征.*治疗", "无证据.*治疗"],
+      "response_template": "医疗行为缺乏医学依据，需提供合理解释。",
+      "reference_clauses": ["《临床诊疗指南》第X版", "医疗质量评估规范"],
+      "appeal_arguments": ["提供治疗决策讨论记录", "引用医学文献", "说明个体化治疗原因"],
+      "required_materials": ["治疗决策记录", "医学文献引用", "患者资料"]
+    }
+  ],
+  "metadata": {
+    "created_date": "2026-03-24",
+    "last_updated": "2026-03-24",
+    "version": "1.0.0",
+    "author": "医保申诉模拟器"
+  }
+}

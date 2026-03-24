@@ -1,0 +1,35 @@
+{
+    "id": "drg_rules",
+    "name": "DRG/DIP 规则库",
+    "description": "针对 DRG/DIP 支付相关的拒付规则",
+    "version": "1.0",
+    "rules": [
+        {
+            "rule_id": "DRG-001",
+            "name": "费用超支规则",
+            "type": "cost",
+            "keywords": ["超支", "超标准", "超出支付标准", "超出"],
+            "pattern": "((费用|金额)超出.*(BRG|DRG|支付)标准)|(超支金额)",
+            "response_template": "根据 DRG 支付规定，实际费用超出 BRG/DRG 支付标准的部分，医院需自行承担。申诉重点应放在证明医疗行为的必要性和合理性上。",
+            "reference_clause": "《DRG 医保支付管理办法》第XX条"
+        },
+        {
+            "rule_id": "DRG-002",
+            "name": "编码匹配规则",
+            "type": "coding",
+            "keywords": ["编码", "分组", "Adr", "Mdc"],
+            "pattern": "(编码|分组)不符|(实际|真实)操作与申报不符",
+            "response_template": "编码错误申诉需要提供完整的病历资料，包括手术记录、麻醉记录、术前讨论等，证明编码符合诊疗实际过程。",
+            "reference_clause": "《医保疾病诊断和手术操作编码规范》第X条"
+        },
+        {
+            "rule_id": "DRG-003",
+            "name": "并发症处理规则",
+            "type": "complication",
+            "keywords": ["并发症", "合并症", "合并症/并发症"],
+            "pattern": "并发症|合并症|CCI|CCI等级",
+            "response_template": "如患者存在并发症/合并症，应提供完整的CCI评分依据，证明患者病情复杂程度符合更高权重的 DRG 分组。",
+            "reference_clause": "《临床满意度调查管理办法》附件3"
+        }
+    ]
+}

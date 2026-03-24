@@ -1,0 +1,166 @@
+{% extends "layout.html" %}
+
+{% block title %}首页 - 医保申诉模拟器{% endblock %}
+
+{% block content %}
+<!-- 主页 Hero 区域 -->
+<div class="row mb-4">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 fw-bold mb-3">医保申诉模拟器</h1>
+        <p class="lead text-muted mb-4">
+            AI 辅助医院提高医保申诉成功率 - 智能分析拒付原因，生成申诉策略，模拟辩论训练
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="/upload" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-cloud-upload me-2"></i>开始使用
+            </a>
+            <a href="/debate" class="btn btn-outline-primary btn-lg px-5">
+                <i class="bi bi-chat-text me-2"></i>辩论模拟
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 功能特性卡片 -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-file-earmark-text display-5 text-primary"></i>
+                </div>
+                <h4 class="card-title">智能分析</h4>
+                <p class="card-text text-muted">
+                    自动解析拒付通知，提取拒付原因、金额等关键信息
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-list-check display-5 text-success"></i>
+                </div>
+                <h4 class="card-title">策略生成</h4>
+                <p class="card-text text-muted">
+                    基于规则+LLM 生成申诉策略，提供完整的申诉步骤和证据链
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-chat-dots display-5 text-info"></i>
+                </div>
+                <h4 class="card-title">辩论模拟</h4>
+                <p class="card-text text-muted">
+                    AI 模拟医保审核员进行辩论式申诉培训，提升成功率
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-graph-up display-5 text-warning"></i>
+                </div>
+                <h4 class="card-title">数据统计</h4>
+                <p class="card-text text-muted">
+                    可视化拒付类型分布、申诉成功率等关键指标
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-shield-check display-5 text-danger"></i>
+                </div>
+                <h4 class="card-title">历史案例</h4>
+                <p class="card-text text-muted">
+                    支持检索相似成功案例，参考历史申诉经验
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-code display-5 text-secondary"></i>
+                </div>
+                <h4 class="card-title">API 支持</h4>
+                <p class="card-text text-muted">
+                    提供 REST API 供其他系统调用核心功能
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快速开始指引 -->
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>快速开始</h5>
+            </div>
+            <div class="card-body">
+                <ol class="mb-0 ps-3">
+                    <li class="mb-2">
+                        <strong>上传拒付文件</strong>
+                        <span class="text-muted">支持 txt、pdf、csv、excel 格式</span>
+                    </li>
+                    <li class="mb-2">
+                        <strong>生成申诉策略</strong>
+                        <span class="text-muted">系统自动分析并生成完整的申诉方案</span>
+                    </li>
+                    <li class="mb-2">
+                        <strong>进行辩论模拟</strong>
+                        <span class="text-muted">AI 模拟审核员，练习申诉技巧</span>
+                    </li>
+                    <li class="mb-0">
+                        <strong>查看统计信息</strong>
+                        <span class="text-muted">了解拒付趋势和申诉成功率</span>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 统计信息概览 -->
+{% if stats %}
+<div class="row mt-4">
+    <div class="col-md-3 col-6">
+        <div class="card stats-card">
+            <div class="value">{{ stats.total or 0 }}</div>
+            <div class="label">历史案例总数</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card stats-card">
+            <div class="value">{{ "%.1f"|format(stats.success_rate or 0) }}%</div>
+            <div class="label">平均申诉成功率</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card stats-card">
+            <div class="value">{{ stats.by_type | length or 0 }}</div>
+            <div class="label">拒付类型数量</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card stats-card">
+            <div class="value">{{ stats.by_result.get('成功', 0) or 0 }}</div>
+            <div class="label">成功申诉数量</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

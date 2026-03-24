@@ -1,0 +1,409 @@
+{
+    "id": "evidence_requirements",
+    "name": "医保申诉证据要求库",
+    "description": "不同申诉场景下需要准备的证据材料清单",
+    "version": "1.0",
+    "scenarios": [
+        {
+            "scenario_id": "coding_dispute",
+            "name": "编码争议",
+            "description": "当被指控编码错误时需要的证据",
+            "evidence_items": [
+                {
+                    "item_id": "CE-001",
+                    "name": "完整手术记录",
+                    "description": "包括术前诊断、手术过程、术中发现、术后处理的完整描述",
+                    "required_fields": [
+                        "手术名称",
+                        "手术步骤",
+                        "术中情况",
+                        "麻醉方式",
+                        "手术医生签名",
+                        "记录时间"
+                    ],
+                    "format_requirements": "原始纸质病历复印件或HIS系统导出PDF",
+                    "timeliness": "手术完成后24小时内完成记录"
+                },
+                {
+                    "item_id": "CE-002",
+                    "name": "麻醉记录",
+                    "description": "麻醉过程的完整记录",
+                    "required_fields": [
+                        "麻醉前评估",
+                        "麻醉方式",
+                        "麻醉药物及剂量",
+                        "生命体征监测记录",
+                        "麻醉医生签名"
+                    ],
+                    "format_requirements": "麻醉单复印件或电子病历系统导出",
+                    "timeliness": "术后计入病历"
+                },
+                {
+                    "item_id": "CE-003",
+                    "name": "病理报告（如适用）",
+                    "description": "手术中或术后的病理诊断报告",
+                    "required_fields": [
+                        "标本名称",
+                        "病理诊断",
+                        "病理医生签名",
+                        "报告日期"
+                    ],
+                    "format_requirements": "病理报告单原件或复印件",
+                    "timeliness": "术后3-5个工作日内出具"
+                },
+                {
+                    "item_id": "CE-004",
+                    "name": "手术⚠️记录",
+                    "description": "手术前后医生查房记录",
+                    "required_fields": [
+                        "术前查房记录",
+                        "术后首日记录",
+                        "术后恢复记录",
+                        "主刀医生签名"
+                    ],
+                    "format_requirements": "病程记录复印件",
+                    "timeliness": "按规定时间完成"
+                },
+                {
+                    "item_id": "CE-005",
+                    "name": "DRG分组依据表",
+                    "description": "医院内部DRG分组依据说明",
+                    "required_fields": [
+                        "主要诊断",
+                        "次要诊断",
+                        "手术操作",
+                        "CCI评分",
+                        "分组结果",
+                        "分组依据说明"
+                    ],
+                    "format_requirements": "医院医保科盖章确认",
+                    "timeliness": "出院时完成"
+                }
+            ]
+        },
+        {
+            "scenario_id": "complication_dispute",
+            "name": "并发症/合并症认定",
+            "description": "当被质疑未正确识别并发症/合并症时需要的证据",
+            "evidence_items": [
+                {
+                    "item_id": "COE-001",
+                    "name": "并发症诊断依据",
+                    "description": "证明并发症存在的所有医疗记录",
+                    "required_fields": [
+                        "临床症状和体征记录",
+                        "实验室检查结果",
+                        "影像学检查结果",
+                        "并发症处理记录"
+                    ],
+                    "format_requirements": "检查报告原件或复印件",
+                    "timeliness": "并发症确诊后及时记录"
+                },
+                {
+                    "item_id": "COE-002",
+                    "name": "CCI并发症评分表",
+                    "description": "按照医保要求填写的CCI评分表",
+                    "required_fields": [
+                        "并发症名称",
+                        "并发症等级",
+                        "评分依据",
+                        "计算过程",
+                        "医院质控部门盖章"
+                    ],
+                    "format_requirements": "医保专用评分表或加盖医院公章",
+                    "timeliness": "出院前完成"
+                },
+                {
+                    "item_id": "COE-003",
+                    "name": "治疗并发症的医嘱",
+                    "description": "治疗并发症所使用的药物、检查、手术等医嘱",
+                    "required_fields": [
+                        "医嘱下达时间",
+                        "医嘱内容",
+                        "执行时间",
+                        "执行护士签名"
+                    ],
+                    "format_requirements": "医嘱单复印件",
+                    "timeliness": "医嘱执行后归档"
+                },
+                {
+                    "item_id": "COE-004",
+                    "name": "会诊记录（如涉及）",
+                    "description": "并发症相关科室的会诊意见",
+                    "required_fields": [
+                        "会诊申请时间",
+                        "会诊医生意见",
+                        "会诊建议",
+                        "申请医生签名"
+                    ],
+                    "format_requirements": "会诊单原件或复印件",
+                    "timeliness": "会诊完成后及时记录"
+                }
+            ]
+        },
+        {
+            "scenario_id": "medical_necessity_dispute",
+            "name": "医疗必要性质疑",
+            "description": "当被质疑医疗行为必要性时需要的证据",
+            "evidence_items": [
+                {
+                    "item_id": "MNE-001",
+                    "name": "临床诊疗指南",
+                    "description": "证明诊疗方案符合临床指南的证据",
+                    "required_fields": [
+                        "指南名称和版本",
+                        "相关章节",
+                        "推荐级别",
+                        "证据等级"
+                    ],
+                    "format_requirements": "指南原文复印件或官方网站截图",
+                    "timeliness": "诊疗时参考"
+                },
+                {
+                    "item_id": "MNE-002",
+                    "name": "知情同意书",
+                    "description": "患者及家属知情同意的证明",
+                    "required_fields": [
+                        "患者/家属签名",
+                        "医生告知内容",
+                        "替代方案说明",
+                        "签署时间"
+                    ],
+                    "format_requirements": "原件",
+                    "timeliness": "医疗操作前签署"
+                },
+                {
+                    "item_id": "MNE-003",
+                    "name": "替代方案评估记录",
+                    "description": "证明已评估并排除替代方案的记录",
+                    "required_fields": [
+                        "替代方案列表",
+                        "排除原因",
+                        "医生评估意见",
+                        "患者知情记录"
+                    ],
+                    "format_requirements": "病程记录或 special 记录",
+                    "timeliness": "确定治疗方案前完成"
+                },
+                {
+                    "item_id": "MNE-004",
+                    "name": "药品说明书",
+                    "description": "证明药品使用符合说明书适应症",
+                    "required_fields": [
+                        "药品名称",
+                        "批准文号",
+                        "适应症",
+                        "用法用量"
+                    ],
+                    "format_requirements": "说明书原件或复印件",
+                    "timeliness": "用药前查阅"
+                },
+                {
+                    "item_id": "MNE-005",
+                    "name": "专家讨论/会诊记录",
+                    "description": "复杂病例的专家讨论记录",
+                    "required_fields": [
+                        "讨论时间",
+                        "参与专家",
+                        "讨论意见",
+                        "处理方案"
+                    ],
+                    "format_requirements": "医疗质量管理部门记录",
+                    "timeliness": "讨论完成后及时记录"
+                }
+            ]
+        },
+        {
+            "scenario_id": "drug_rejection_dispute",
+            "name": "药品拒付争议",
+            "description": "当被拒付药品费用时需要的证据",
+            "evidence_items": [
+                {
+                    "item_id": "DRE-001",
+                    "name": "药品医保目录页",
+                    "description": "所用药品在医保目录中的页面",
+                    "required_fields": [
+                        "药品名称",
+                        "剂型",
+                        "规格",
+                        "适应症范围"
+                    ],
+                    "format_requirements": "目录复印件或官方网站下载",
+                    "timeliness": "用药前查阅"
+                },
+                {
+                    "item_id": "DRE-002",
+                    "name": "药品处方笺",
+                    "description": "药品处方的原始记录",
+                    "required_fields": [
+                        "患者信息",
+                        "药品名称、剂量、数量",
+                        "医生签名",
+                        "处方日期"
+                    ],
+                    "format_requirements": "处方笺原件或HIS系统导出",
+                    "timeliness": "处方开具后归档"
+                },
+                {
+                    "item_id": "DRE-003",
+                    "name": "药品使用记录",
+                    "description": "药品使用的实际记录",
+                    "required_fields": [
+                        "药品批号",
+                        "领药时间",
+                        "使用时间",
+                        "执行护士签名",
+                        "用药观察记录"
+                    ],
+                    "format_requirements": " nursing记录或HIS系统导出",
+                    "timeliness": "用药后及时记录"
+                },
+                {
+                    "item_id": "DRE-004",
+                    "name": "药品说明书",
+                    "description": "所用药品的完整说明书",
+                    "required_fields": [
+                        "批准文号",
+                        "适应症",
+                        "用法用量",
+                        "禁忌症",
+                        "不良反应"
+                    ],
+                    "format_requirements": "说明书原件或复印件",
+                    "timeliness": "药品入库时留存"
+                },
+                {
+                    "item_id": "DRE-005",
+                    "name": "药品采购记录",
+                    "description": "药品采购和入库记录",
+                    "required_fields": [
+                        "采购日期",
+                        "供应商信息",
+                        "药品批号",
+                        "验收记录"
+                    ],
+                    "format_requirements": "药房管理系统导出或复印件",
+                    "timeliness": "入库时记录"
+                }
+            ]
+        },
+        {
+            "scenario_id": "check_duplicate_dispute",
+            "name": "重复检查质疑",
+            "description": "当被质疑重复检查时需要的证据",
+            "evidence_items": [
+                {
+                    "item_id": "CDE-001",
+                    "name": "检查必要性说明",
+                    "description": "证明重复检查具有临床必要性的说明",
+                    "required_fields": [
+                        "两次检查的时间间隔",
+                        "病情变化记录",
+                        "临床决策依据",
+                        "医生签名"
+                    ],
+                    "format_requirements": "病程记录或 special 说明",
+                    "timeliness": "检查前或检查后及时记录"
+                },
+                {
+                    "item_id": "CDE-002",
+                    "name": "首次检查报告",
+                    "description": "第一次检查的完整报告",
+                    "required_fields": [
+                        "检查日期",
+                        "检查项目",
+                        "检查结果",
+                        "检查医生签名",
+                        "报告日期"
+                    ],
+                    "format_requirements": "检查报告原件或复印件",
+                    "timeliness": "检查完成后及时出具"
+                },
+                {
+                    "item_id": "CDE-003",
+                    "name": "复查指征记录",
+                    "description": "复查的临床指征记录",
+                    "required_fields": [
+                        "复查时间",
+                        "复查原因",
+                        "病情变化",
+                        "医嘱记录"
+                    ],
+                    "format_requirements": "病程记录或医嘱单",
+                    "timeliness": "医嘱开具时"
+                },
+                {
+                    "item_id": "CDE-004",
+                    "name": "检查报告对比分析",
+                    "description": "两次检查结果的对比分析",
+                    "required_fields": [
+                        "检查项目对比",
+                        "结果变化趋势",
+                        "临床意义分析",
+                        "医生签名"
+                    ],
+                    "format_requirements": "病程记录或 special 报告",
+                    "timeliness": "复查结果出来后及时分析"
+                }
+            ]
+        },
+        {
+            "scenario_id": "material_incomplete_dispute",
+            "name": "材料不全质疑",
+            "description": "当被质疑材料不全时需要的证据",
+            "evidence_items": [
+                {
+                    "item_id": "MIE-001",
+                    "name": "材料缺失说明",
+                    "description": "对缺失材料的原因说明",
+                    "required_fields": [
+                        "缺失材料清单",
+                        "缺失原因",
+                        "是否影响诊疗",
+                        "补救措施"
+                    ],
+                    "format_requirements": "加盖医院公章的正式说明",
+                    "timeliness": "提交申诉时一并提供"
+                },
+                {
+                    "item_id": "MIE-002",
+                    "name": "HIS系统完整病历截图",
+                    "description": "HIS系统中完整病历的截图",
+                    "required_fields": [
+                        "系统时间戳",
+                        "完整病历列表",
+                        "医院信息科盖章"
+                    ],
+                    "format_requirements": "信息科盖章确认",
+                    "timeliness": "申诉前获取"
+                },
+                {
+                    "item_id": "MIE-003",
+                    "name": "上传日志记录",
+                    "description": "病历上传医保系统的日志记录",
+                    "required_fields": [
+                        "上传时间",
+                        "上传文件列表",
+                        "上传状态",
+                        "系统日志号"
+                    ],
+                    "format_requirements": "信息科导出的系统日志",
+                    "timeliness": "申诉前获取"
+                },
+                {
+                    "item_id": "MIE-004",
+                    "name": "文件完整性校验记录",
+                    "description": "病历文件完整性校验的证明",
+                    "required_fields": [
+                        "校验时间",
+                        "校验方法",
+                        "校验结果",
+                        "校验人签名"
+                    ],
+                    "format_requirements": "医院内部质控记录",
+                    "timeliness": "常规质控流程"
+                }
+            ]
+        }
+    ]
+}

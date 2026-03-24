@@ -1,0 +1,100 @@
+{
+  "version": "1.0.0",
+  "description": "费用相关医保拒付规则库",
+  "rules": [
+    {
+      "id": "FEE001",
+      "name": "超标准收费",
+      "type": "fee_standard",
+      "keywords": ["超标准", "超标", "超价", "价格超标"],
+      "match_patterns": ["超标准收费", "收费标准.*超标", "价格.*超标", "超.*标准.*收费"],
+      "response_template": "项目收费超出医保规定标准，需按标准退还多余费用。",
+      "reference_clauses": ["《医疗服务价格管理办法》第X条", "当地医疗服务价格目录第X版"],
+      "appeal_arguments": ["说明特殊材料或耗材的必要性", "提供物价部门批准文件", "引用临床急需证明收费合理性"],
+      "required_materials": ["物价部门批准文件（如适用）", "特殊材料说明书", "患者知情同意书"]
+    },
+    {
+      "id": "FEE002",
+      "name": "重复收费",
+      "type": "duplicate_charge",
+      "keywords": ["重复收费", "重复计费", "重复项目"],
+      "match_patterns": ["重复收费", "重复计费", "重复.*收费", "项目.*重复"],
+      "response_template": "存在重复收费项目，违反医保收费规定。",
+      "reference_clauses": ["《医疗服务价格管理办法》第X条", "医保收费规范第X章"],
+      "appeal_arguments": ["说明各项收费的独立性和必要性", "提供操作记录证明为不同操作", "引用临床路径证明治疗的必要性"],
+      "required_materials": ["详细收费清单", "操作记录", "收费说明"]
+    },
+    {
+      "id": "FEE003",
+      "name": "过度检查",
+      "type": "excessive_test",
+      "keywords": ["过度检查", "重复检查", "不必要检查", "检查过多"],
+      "match_patterns": ["过度检查", "重复检查.*不合理", "不必要.*检查", "检查.*过多"],
+      "response_template": "检查项目被认为是过度检查，需提供医学必要性证明。",
+      "reference_clauses": ["《临床检验管理办法》第X条", "医疗合理检查指南"],
+      "appeal_arguments": ["提供每次检查的明确指征", "说明病情变化需要复查", "引用临床指南证明检查频率的合理性"],
+      "required_materials": ["检查申请单", "检查指征记录", "病情变化记录"]
+    },
+    {
+      "id": "FEE004",
+      "name": "超限用药",
+      "type": "drug_limit",
+      "keywords": ["超限用药", "超剂量", "超频次", "超范围用药"],
+      "match_patterns": ["超限用药", "超剂量.*用药", "超频次.*用药", "超.*范围.*用药"],
+      "response_template": "药品使用超出医保限定范围，需提供医学必要性证明。",
+      "reference_clauses": ["《医保药品目录》限定支付条款", "临床用药指南"],
+      "appeal_arguments": ["说明超限用药的医学必要性", "提供替代药物无效的记录", "引用药品说明书和指南"],
+      "required_materials": ["用药记录", "医学必要性说明", "患者知情同意书"]
+    },
+    {
+      "id": "FEE005",
+      "name": "非适应症用药",
+      "type": "off_label",
+      "keywords": ["超适应症", "超范围", "非适应症", "Off-label"],
+      "match_patterns": ["超适应症", "超.*适应症", "非适应症.*用药", "Off-label.*使用"],
+      "response_template": "药品使用超出批准适应症，医保不予支付。",
+      "reference_clauses": ["《医保药品目录》限定支付条款", "药品注册管理办法"],
+      "appeal_arguments": ["说明超适应症治疗的医学必要性", "提供循证医学证据", "引用临床指南和专家共识"],
+      "required_materials": ["用药记录", "循证医学证据", "患者知情同意书"]
+    },
+    {
+      "id": "FEE006",
+      "name": "自费项目未签字",
+      "type": "self_pay",
+      "keywords": ["自费", "未签字", "自费项目", "自付"],
+      "match_patterns": ["自费项目.*未签字", "未.*签字.*自费", "自费.*未经同意", "自付.*未签字"],
+      "response_template": "自费项目未取得患者签字同意，按医保规定视为医保项目。",
+      "reference_clauses": ["《医疗机构管理条例》第X条", "医保定点协议第X条"],
+      "appeal_arguments": ["说明紧急情况下的救治行为", "提供家属事后确认记录", "引用病历证明告知过程"],
+      "required_materials": ["患者/家属确认书（如适用）", "病历告知记录", "情况说明"]
+    },
+    {
+      "id": "FEE007",
+      "name": "医保目录外项目未说明",
+      "type": "out_of_coverage",
+      "keywords": ["目录外", "自费药", "自费耗材", "目录外项目"],
+      "match_patterns": ["目录外.*项目", "自费药.*未说明", "目录外.*未告知", "自费耗材.*未说明"],
+      "response_template": "医保目录外项目使用未向患者充分说明，按医保规定处理。",
+      "reference_clauses": ["《医保定点协议》第X条", "知情同意管理办法"],
+      "appeal_arguments": ["说明目录外项目的必要性", "提供患者知情同意记录", "引用患者选择记录"],
+      "required_materials": ["患者知情同意书", "目录外项目说明", "替换方案说明"]
+    },
+    {
+      "id": "FEE008",
+      "name": "费用明细与清单不符",
+      "type": "mismatch",
+      "keywords": ["不符", "明细不符", "清单不符", "不一致"],
+      "match_patterns": ["费用.*不符", "明细.*不符", "清单.*不符", "不一致.*费用"],
+      "response_template": "费用明细与结算清单不符，需提供一致性证明。",
+      "reference_clauses": ["《医保结算清单填写指南》第X条", "医保数据规范"],
+      "appeal_arguments": ["说明差异的合理原因", "提供原始收费凭证", "引用系统记录证明"],
+      "required_materials": ["原始收费凭证", "收费系统记录", "差异说明"]
+    }
+  ],
+  "metadata": {
+    "created_date": "2026-03-24",
+    "last_updated": "2026-03-24",
+    "version": "1.0.0",
+    "author": "医保申诉模拟器"
+  }
+}

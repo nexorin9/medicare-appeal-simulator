@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}医保申诉模拟器{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --primary-dark: #0a58ca;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --info-color: #0dcaf0;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'San Francisco', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .navbar .nav-link {
+            color: rgba(255,255,255,0.9);
+            padding: 0.5rem 1rem;
+        }
+
+        .navbar .nav-link:hover {
+            color: #fff;
+        }
+
+        .container {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .card {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            transition: box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: 2px solid #f0f0f0;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .btn-info {
+            background-color: var(--info-color);
+            border-color: var(--info-color);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+
+        .alert {
+            border: none;
+            border-radius: 8px;
+        }
+
+        .alert-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+
+        .text-primary {
+            color: var(--primary-color) !important;
+        }
+
+        .text-success {
+            color: var(--success-color) !important;
+        }
+
+        .text-danger {
+            color: var(--danger-color) !important;
+        }
+
+        .text-warning {
+            color: var(--warning-color) !important;
+        }
+
+        .footer {
+            background-color: #fff;
+            border-top: 1px solid #e0e0e0;
+            padding: 1.5rem 0;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .file-upload {
+            border: 2px dashed #ced4da;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+            background-color: #fff;
+        }
+
+        .file-upload.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+
+        .file-upload i {
+            font-size: 3rem;
+            color: #ced4da;
+            margin-bottom: 1rem;
+        }
+
+        .file-upload .btn {
+            margin-top: 1rem;
+        }
+
+        .stats-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stats-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stats-card .label {
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar {
+            background-color: var(--primary-color);
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .code-block {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            border: 1px solid #e0e0e0;
+        }
+
+        .tab-content {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            background-color: transparent;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--primary-color);
+        }
+
+        /* 辩论模拟样式 */
+        .debate-container {
+            max-height: 600px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .debate-message {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .debate-message.auditor {
+            background-color: #e3f2fd;
+            border-left: 4px solid var(--primary-color);
+            margin-left: 2rem;
+        }
+
+        .debate-message.appellant {
+            background-color: #e8f5e9;
+            border-right: 4px solid var(--success-color);
+            margin-right: 2rem;
+            margin-left: 0;
+        }
+
+        .debate-header {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 加载动画 */
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+            border-width: 0.15em;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem 0;
+            }
+
+            .stats-card .value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-shield-check"></i> 医保申诉模拟器
+                <span class="badge bg-light text-dark ms-2">{{ version }}</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house"></i> 首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/upload"><i class="bi bi-cloud-upload"></i> 上传文件</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/strategy"><i class="bi bi-file-earmark-text"></i> 策略生成</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/debate"><i class="bi bi-chat-text"></i> 辩论模拟</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/statistics"><i class="bi bi-graph-up"></i> 统计信息</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/rules"><i class="bi bi-gear"></i> 规则管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about"><i class="bi bi-info-circle"></i> 关于</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-0">
+                &copy; 2026 医保申诉模拟器 |
+                <a href="https://github.com/your-repo" target="_blank">GitHub</a> |
+                <a href="/about">关于</a>
+            </p>
+            <p class="mb-0 small text-muted">
+                医保申诉模拟器 - AI 辅助医院提高申诉成功率
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+    <!-- Custom JS -->
+    <script>
+        // 全局配置
+        const APP_CONFIG = {
+            apiPrefix: '/api/v1',
+            version: '{{ version }}'
+        };
+
+        // HTTP 工具函数
+        async function apiRequest(endpoint, options = {}) {
+            const url = `${APP_CONFIG.apiPrefix}${endpoint}`;
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || '请求失败');
+                }
+                return data;
+            } catch (error) {
+                console.error('API 请求失败:', error);
+                showError('请求失败: ' + error.message);
+                throw error;
+            }
+        }
+
+        // 显示成功消息
+        function showSuccess(message) {
+            const alert = $('<div class="alert alert-success alert-dismissible fade show" role="alert">' +
+                '<i class="bi bi-check-circle me-2"></i>' + message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            $('#main-alert-container').prepend(alert);
+        }
+
+        // 显示错误消息
+        function showError(message) {
+            const alert = $('<div class="alert alert-danger alert-dismissible fade show" role="alert">' +
+                '<i class="bi bi-exclamation-triangle me-2"></i>' + message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            $('#main-alert-container').prepend(alert);
+        }
+
+        // 显示信息消息
+        function showInfo(message) {
+            const alert = $('<div class="alert alert-info alert-dismissible fade show" role="alert">' +
+                '<i class="bi bi-info-circle me-2"></i>' + message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            $('#main-alert-container').prepend(alert);
+        }
+
+        // 显示警告消息
+        function showWarning(message) {
+            const alert = $('<div class="alert alert-warning alert-dismissible fade show" role="alert">' +
+                '<i class="bi bi-exclamation-circle me-2"></i>' + message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            $('#main-alert-container').prepend(alert);
+        }
+
+        // 表单序列化为对象
+        function formToObject(form) {
+            const data = {};
+            $(form).serializeArray().forEach(item => {
+                data[item.name] = item.value;
+            });
+            return data;
+        }
+
+        // 日期格式化
+        function formatDate(date) {
+            if (!date) return '';
+            const d = new Date(date);
+            return d.getFullYear() + '-' +
+                   String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                   String(d.getDate()).padStart(2, '0');
+        }
+
+        // 金额格式化
+        function formatCurrency(amount) {
+            if (amount === undefined || amount === null) return 'N/A';
+            return '¥' + parseFloat(amount).toLocaleString('zh-CN', { minimumFractionDigits: 2 });
+        }
+
+        // 页面加载完成
+        $(document).ready(function() {
+            // 统一处理表单提交
+            $('form[data-ajax="true"]').on('submit', function(e) {
+                e.preventDefault();
+                const $form = $(this);
+                const $btn = $form.find('button[type="submit"]');
+                const originalText = $btn.html();
+
+                $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status"></span> 处理中...');
+
+                $.ajax({
+                    url: $form.attr('action'),
+                    type: $form.attr('method'),
+                    data: $form.serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            showSuccess(response.message || '操作成功');
+                            if (response.redirect) {
+                                setTimeout(() => window.location.href = response.redirect, 1000);
+                            } else if (response.data) {
+                                $form.trigger('reset');
+                            }
+                        } else {
+                            showError(response.error || '操作失败');
+                        }
+                    },
+                    error: function(xhr) {
+                        showError('请求失败: ' + (xhr.responseJSON?.error || '未知错误'));
+                    },
+                    complete: function() {
+                        $btn.prop('disabled', false).html(originalText);
+                    }
+                });
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

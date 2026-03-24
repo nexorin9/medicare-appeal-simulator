@@ -1,0 +1,632 @@
+{% extends "layout.html" %}
+
+{% block title %}医保规则管理 - 医保申诉模拟器{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-gear"></i> 医保规则管理</h2>
+            <p class="text-muted">管理医保拒付规则、申诉反驳论点和证据要求</p>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#importModal">
+                <i class="bi bi-upload"></i> 导入规则
+            </button>
+            <button class="btn btn-outline-primary" onclick="refreshRules()">
+                <i class="bi bi-arrow-clockwise"></i> 刷新
+            </button>
+        </div>
+    </div>
+
+    <!-- 上传导入模态框 -->
+    <div class="modal fade" id="importModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">导入规则文件</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">选择文件 (JSON/YAML)</label>
+                        <input type="file" class="form-control" id="importFile" accept=".json,.yaml,.yml">
+                    </div>
+                    <div id="importStatus"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="handleImport()">导入</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 规则列表 -->
+    <div class="card">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#drgRules" data-bs-toggle="tab">DRG/DIP 规则</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#materialRules" data-bs-toggle="tab">材料规则</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#feeRules" data-bs-toggle="tab">费用规则</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#medicalRules" data-bs-toggle="tab">医疗行为规则</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#appealRules" data-bs-toggle="tab">申诉论点</a>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content">
+                <!-- 搜索和筛选 -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" id="searchInput" placeholder="搜索规则...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="typeFilter">
+                            <option value="all">全部类型</option>
+                            <option value="cost">费用相关</option>
+                            <option value="coding">编码相关</option>
+                            <option value="complication">并发症</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="sortBy">
+                            <option value="name">按名称排序</option>
+                            <option value="updated">按更新时间</option>
+                            <option value="rules_count">按规则数量</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 规则表格 -->
+                <div class="table-responsive">
+                    <table class="table table-hover" id="rulesTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">规则名称</th>
+                                <th style="width: 10%;">类型</th>
+                                <th style="width: 15%;">版本</th>
+                                <th style="width: 10%;">规则数量</th>
+                                <th style="width: 15%;">最后更新</th>
+                                <th style="width: 20%;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rulesList">
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <span class="text-muted">加载中...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 统计信息 -->
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title" id="totalRulesCount">0</h5>
+                                <p class="card-text text-muted mb-0">总规则数</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title" id="totalCategoriesCount">0</h5>
+                                <p class="card-text text-muted mb-0">总分类数</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title" id="totalFilesCount">0</h5>
+                                <p class="card-text text-muted mb-0">规则文件数</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 规则编辑模态框 -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalTitle">编辑规则</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">规则内容 (JSON)</label>
+                    <textarea class="form-control" id="ruleContent" rows="20" spellcheck="false"></textarea>
+                    <div class="form-text">
+                        <i class="bi bi-info-circle"></i> 请确保 JSON 格式正确
+                    </div>
+                </div>
+                <div id="validationResult"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-success" onclick="saveRule()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 版本对比模态框 -->
+<div class="modal fade" id="compareModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">版本对比</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">版本 1</label>
+                    <select class="form-select" id="compareVersion1"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">版本 2</label>
+                    <select class="form-select" id="compareVersion2"></select>
+                </div>
+                <div id="compareResult"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-warning" onclick="runCompare()">对比</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+//全局变量
+let allRules = [];
+const apiPrefix = '/admin/api/rules';
+
+// 初始化页面
+$(document).ready(function() {
+    refreshRules();
+    setupEventListeners();
+});
+
+// 设置事件监听
+function setupEventListeners() {
+    // 搜索框
+    $('#searchInput').on('keyup', function() {
+        filterRules();
+    });
+
+    // 类型筛选
+    $('#typeFilter').on('change', function() {
+        filterRules();
+    });
+
+    // 排序
+    $('#sortBy').on('change', function() {
+        sortBy();
+    });
+}
+
+// 刷新规则列表
+function refreshRules() {
+    $.ajax({
+        url: '/admin/api/rules',
+        method: 'GET',
+        success: function(response) {
+            if (response.success) {
+                allRules = response.data;
+                renderRulesTable(allRules);
+                updateStats();
+            } else {
+                showError('加载规则失败: ' + response.error);
+            }
+        },
+        error: function() {
+            showError('加载规则失败');
+        }
+    });
+}
+
+// 渲染规则表格
+function renderRulesTable(rules) {
+    const tbody = $('#rulesList');
+    tbody.empty();
+
+    if (rules.length === 0) {
+        tbody.append('<tr><td colspan="6" class="text-center py-4"><span class="text-muted">暂无规则</span></td></tr>');
+        return;
+    }
+
+    rules.forEach(rule => {
+        const tr = $('<tr>');
+        tr.data('filename', rule.filename);
+        tr.data('name', rule.name);
+        tr.data('rules_count', rule.rule_count || 0);
+        tr.data('categories_count', rule.categories || 0);
+
+        // 规则名称
+        let nameHtml = `<strong>${rule.name}</strong><br>`;
+        if (rule.description) {
+            nameHtml += `<small class="text-muted">${rule.description}</small>`;
+        }
+        tr.append(`<td>${nameHtml}</td>`);
+
+        // 类型
+        let typeHtml = '<span class="badge bg-info">unknown</span>';
+        if (rule.filename.includes('drg') || rule.filename.includes('drift')) {
+            typeHtml = '<span class="badge bg-primary">DRG/DIP</span>';
+        } else if (rule.filename.includes('material')) {
+            typeHtml = '<span class="badge bg-success">材料</span>';
+        } else if (rule.filename.includes('fee')) {
+            typeHtml = '<span class="badge bg-warning">费用</span>';
+        } else if (rule.filename.includes('medical')) {
+            typeHtml = '<span class="badge bg-info">医疗</span>';
+        } else if (rule.filename.includes('appeal')) {
+            typeHtml = '<span class="badge bg-danger">申诉</span>';
+        }
+        tr.append(`<td>${typeHtml}</td>`);
+
+        // 版本
+        tr.append(`<td>${rule.version || '1.0'}</td>`);
+
+        // 规则数量
+        tr.append(`<td>${rule.rule_count || 0}</td>`);
+
+        // 最后更新
+        tr.append(`<td>${rule.updated || 'N/A'}</td>`);
+
+        // 操作
+        let actionHtml = `
+            <div class="btn-group" role="group">
+                <button class="btn btn-sm btn-outline-primary" onclick="editRule('${rule.filename}')">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-success" onclick="viewHistory('${rule.filename}')">
+                    <i class="bi bi-clock"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning" onclick="exportRule('${rule.filename}')">
+                    <i class="bi bi-download"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteRule('${rule.filename}')">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        `;
+        tr.append(`<td>${actionHtml}</td>`);
+
+        tbody.append(tr);
+    });
+}
+
+// 筛选规则
+function filterRules() {
+    const search = $('#searchInput').val().toLowerCase();
+    const type = $('#typeFilter').val();
+
+    const filtered = allRules.filter(rule => {
+        const matchSearch = !search || rule.name.toLowerCase().includes(search) ||
+                           rule.description.toLowerCase().includes(search);
+        const matchType = type === 'all';
+
+        return matchSearch && matchType;
+    });
+
+    renderRulesTable(filtered);
+}
+
+// 更新统计信息
+function updateStats() {
+    let totalRules = 0;
+    let totalCategories = 0;
+
+    allRules.forEach(rule => {
+        totalRules += rule.rule_count || 0;
+        totalCategories += rule.categories || 0;
+    });
+
+    $('#totalRulesCount').text(totalRules);
+    $('#totalCategoriesCount').text(totalCategories);
+    $('#totalFilesCount').text(allRules.length);
+}
+
+// 编辑规则
+function editRule(filename) {
+    $.ajax({
+        url: '/admin/api/rules/' + filename,
+        method: 'GET',
+        success: function(response) {
+            if (response.success) {
+                $('#editModalTitle').text('编辑规则: ' + response.data.name);
+                $('#ruleContent').val(JSON.stringify(response.data, null, 4));
+                $('#editModal').modal('show');
+            } else {
+                showError('加载规则失败: ' + response.error);
+            }
+        },
+        error: function() {
+            showError('加载规则失败');
+        }
+    });
+}
+
+// 保存规则
+function saveRule() {
+    const ruleContent = $('#ruleContent').val();
+    let data;
+    try {
+        data = JSON.parse(ruleContent);
+    } catch (e) {
+        showError('JSON 格式错误: ' + e.message);
+        return;
+    }
+
+    // 验证规则
+    $.ajax({
+        url: '/api/validate-rules',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(validateResponse) {
+            if (!validateResponse.success) {
+                let errorHtml = '<div class="alert alert-danger"><h6>验证失败:</h6><ul>';
+                validateResponse.errors.forEach(err => {
+                    errorHtml += `<li>${err}</li>`;
+                });
+                errorHtml += '</ul></div>';
+                if (validateResponse.warnings && validateResponse.warnings.length > 0) {
+                    errorHtml += '<div class="alert alert-warning"><h6>警告:</h6><ul>';
+                    validateResponse.warnings.forEach(warn => {
+                        errorHtml += `<li>${warn}</li>`;
+                    });
+                    errorHtml += '</ul></div>';
+                }
+                $('#validationResult').html(errorHtml);
+                return;
+            }
+
+            // 验证通过，获取文件名并保存
+            const filename = Object.keys(data)[0] || 'unknown.json';
+            const ruleData = data;
+
+            // 获取文件名
+            const editModal = $('#editModal');
+            const currentFilename = editModal.data('filename') || 'unknown.json';
+
+            $.ajax({
+                url: '/admin/api/rules/' + currentFilename,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(ruleData),
+                success: function(response) {
+                    if (response.success) {
+                        showSuccess('保存成功!');
+                        editModal.modal('hide');
+                        $('#validationResult').empty();
+                        refreshRules();
+                    } else {
+                        showError('保存失败: ' + response.error);
+                    }
+                },
+                error: function() {
+                    showError('保存失败');
+                }
+            });
+        },
+        error: function() {
+            showError('规则验证失败');
+        }
+    });
+}
+
+// 查看历史版本
+function viewHistory(filename) {
+    $.ajax({
+        url: '/admin/api/rules/' + filename + '/history',
+        method: 'GET',
+        success: function(response) {
+            if (response.success) {
+                const history = response.data;
+                const select = $('#compareVersion1');
+                select.empty();
+                select.append(`<option value="${filename}">当前版本 (${filename})</option>`);
+                history.forEach(h => {
+                    select.append(`<option value="${h.filename}">v${h.version_num} - ${h.updated}</option>`);
+                });
+
+                // 第二个下拉框默认选择当前版本
+                $('#compareVersion2').empty();
+                $('#compareVersion2').append(`<option value="${filename}">当前版本 (${filename})</option>`);
+                history.forEach(h => {
+                    $('#compareVersion2').append(`<option value="${h.filename}">v${h.version_num} - ${h.updated}</option>`);
+                });
+
+                $('#compareResult').empty();
+                $('#compareModal').modal('show');
+                $('#compareModal').data('filename', filename);
+            } else {
+                showError('加载历史失败: ' + response.error);
+            }
+        },
+        error: function() {
+            showError('加载历史失败');
+        }
+    });
+}
+
+// 运行版本对比
+function runCompare() {
+    const filename = $('#compareModal').data('filename');
+    const version1 = $('#compareVersion1').val();
+    const version2 = $('#compareVersion2').val();
+
+    if (version1 === version2) {
+        showError('请选择两个不同的版本');
+        return;
+    }
+
+    $.ajax({
+        url: '/admin/api/rules/compare/' + filename,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ version1: version1, version2: version2 }),
+        success: function(response) {
+            if (response.success) {
+                const diff = response.data;
+                const changes = diff.changes;
+
+                let html = `
+                    <div class="card">
+                        <div class="card-header">差异摘要</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>${diff.file1.name}</h6>
+                                    <small>哈希: ${diff.file1.hash.substring(0, 16)}...</small><br>
+                                    <small>规则数: ${diff.file1.stats.rules_count}</small><br>
+                                    <small>分类数: ${diff.file1.stats.categories_count}</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>${diff.file2.name}</h6>
+                                    <small>哈希: ${diff.file2.hash.substring(0, 16)}...</small><br>
+                                    <small>规则数: ${diff.file2.stats.rules_count}</small><br>
+                                    <small>分类数: ${diff.file2.stats.categories_count}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-3">
+                        <div class="card-header"><i class="bi bi-arrow-right-left"></i> 变更统计</div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col">
+                                    <div class="text-success fw-bold fs-4">${changes.rules_added}</div>
+                                    <small class="text-muted">新增规则</small>
+                                </div>
+                                <div class="col">
+                                    <div class="text-danger fw-bold fs-4">${changes.rules_removed}</div>
+                                    <small class="text-muted">删除规则</small>
+                                </div>
+                                <div class="col">
+                                    <div class="text-warning fw-bold fs-4">${changes.rules_modified}</div>
+                                    <small class="text-muted">修改规则</small>
+                                </div>
+                                <div class="col">
+                                    <div class="${changes.meta_changed ? 'text-primary fw-bold fs-4' : ''}">${changes.meta_changed ? '是' : '否'}</div>
+                                    <small class="text-muted">元数据变更</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                $('#compareResult').html(html);
+            } else {
+                showError('对比失败: ' + response.error);
+            }
+        },
+        error: function() {
+            showError('对比失败');
+        }
+    });
+}
+
+// 导出规则
+function exportRule(filename) {
+    window.location.href = '/admin/api/rules/export/' + filename;
+}
+
+// 删除规则
+function deleteRule(filename) {
+    if (!confirm(`确定要删除规则文件 "${filename}" 吗？此操作不可恢复！`)) {
+        return;
+    }
+
+    $.ajax({
+        url: '/admin/api/rules/' + filename,
+        method: 'DELETE',
+        success: function(response) {
+            if (response.success) {
+                showSuccess('删除成功!');
+                refreshRules();
+            } else {
+                showError('删除失败: ' + response.error);
+            }
+        },
+        error: function() {
+            showError('删除失败');
+        }
+    });
+}
+
+// 导入规则
+function handleImport() {
+    const fileInput = document.getElementById('importFile');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        showError('请选择文件');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    $('#importStatus').html('<div class="alert alert-info">正在上传...</div>');
+
+    $.ajax({
+        url: '/admin/api/rules/import',
+        method: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response) {
+            if (response.success) {
+                showSuccess('导入成功!');
+                $('#importModal').modal('hide');
+                $('#importFile').val('');
+                $('#importStatus').empty();
+                refreshRules();
+            } else {
+                $('#importStatus').html(`<div class="alert alert-danger">导入失败: ${response.error}</div>`);
+            }
+        },
+        error: function() {
+            $('#importStatus').html('<div class="alert alert-danger">导入失败</div>');
+        }
+    });
+}
+
+// 全局错误显示函数
+function showError(message) {
+    const alert = $('<div class="alert alert-danger alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3" style="z-index: 1050;" role="alert">' +
+        '<i class="bi bi-exclamation-triangle me-2"></i>' + message +
+        '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+    $('body').append(alert);
+    setTimeout(() => alert.remove(), 5000);
+}
+</script>
+{% endblock %}

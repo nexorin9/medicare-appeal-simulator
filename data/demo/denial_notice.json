@@ -1,0 +1,97 @@
+{
+  "header": {
+    "notice_id": "YY20260322-00187",
+    "issue_date": "2026-03-22",
+    "medical_insurance_center": "XX省医保服务中心",
+    "provider_name": "XX市中心医院",
+    "provider_code": "HOSP007"
+  },
+  "patient": {
+    "name": "王建国",
+    "gender": "男",
+    "age": 65,
+    "id_card": "330105196105123456",
+    "medicare_card": "ZHEJ196105120045",
+    "in_hospital_id": "HN202603180112",
+    "admission_date": "2026-03-18",
+    "discharge_date": "2026-03-22",
+    "department": "神经内科"
+  },
+  "deny_items": [
+    {
+      "item_id": 1,
+      "name": "脑卒中后遗症康复训练",
+      "code": "REHA00000001",
+      "fee": 1280.00,
+      "quantity": 10,
+      "unit_price": 128.00,
+      "deny_reason": {
+        "type": "non_indication",
+        "description": "医保康复诊疗目录规定：脑卒中后遗症康复训练需在发病后6个月内进行，本例发病时间为2025年10月，超出医保支付时限"
+      },
+      "related_policy": "XX省医保康复诊疗目录（2025版）第3.2条"
+    },
+    {
+      "item_id": 2,
+      "name": "经颅多普勒超声（TCD）",
+      "code": "IMG00000002",
+      "fee": 160.00,
+      "quantity": 1,
+      "unit_price": 160.00,
+      "deny_reason": {
+        "type": "duplicate_exam",
+        "description": "患者于2026年3月5日已进行TCD检查，30天内重复检查不予支付",
+        "previous_exam_id": "IMG202603050023"
+      },
+      "related_policy": "医保检查检验项目管理办法第5.4条"
+    },
+    {
+      "item_id": 3,
+      "name": "依达拉奉注射液",
+      "code": "MED00000003",
+      "fee": 420.00,
+      "quantity": 20,
+      "unit_price": 21.00,
+      "deny_reason": {
+        "type": "exceeding_limit",
+        "description": "单日使用剂量超出医保限定范围（每日不超过20mg/kg，患者体重75kg，实际日用量超出）",
+        "standard_daily_limit": "1500mg",
+        "actual_daily_usage": "1800mg"
+      },
+      "related_policy": "医保药品目录2025版-依达拉奉注射液限定使用条件"
+    },
+    {
+      "item_id": 4,
+      "name": "营养神经复合维生素",
+      "code": "MED00000004",
+      "fee": 186.00,
+      "quantity": 6,
+      "unit_price": 31.00,
+      "deny_reason": {
+        "type": "non_coverage",
+        "description": "属于营养保健类药品，不在医保报销范围内",
+        "category": "滋补保健类"
+      },
+      "related_policy": "医保药品目录凡例第8条"
+    }
+  ],
+  "summary": {
+    "total_claims": 3456.00,
+    "allowed_amount": 2810.00,
+    "deny_amount": 646.00,
+    "patient_payable": 646.00,
+    "medicare_payable": 2810.00
+  },
+  "appeal_info": {
+    "appeal_deadline_days": 15,
+    "appeal_contact": "张科长",
+    "appeal_phone": "0755-88886666",
+    "appeal_address": "XX市南山区科技南十二路45号医保大厦4层审核科",
+    "required_documents": [
+      "完整的出院记录和病历摘要",
+      "康复治疗计划和疗效评估记录",
+      "非重复检查的临床必要性说明",
+      "药品使用剂量依据（医嘱单）"
+    ]
+  }
+}

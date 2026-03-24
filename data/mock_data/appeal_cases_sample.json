@@ -1,0 +1,31 @@
+{
+    "id": "appeal_examples",
+    "name": "历史申诉案例库",
+    "description": "常见医保申诉成功案例集合",
+    "examples": [
+        {
+            "case_id": "CASE-2024-001",
+            "denial_type": "材料不全",
+            "denial_reason": "缺少术前检查报告",
+            "appeal_result": "成功",
+            "evidence_provided": [
+                "术前病历记录",
+                "检查预约单",
+                "患者知情同意书"
+            ],
+            "argument_summary": "根据医保目录规定，术前检查是手术必要组成部分，提供完整病历记录可证明医疗行为的规范性"
+        },
+        {
+            "case_id": "CASE-2024-002",
+            "denial_type": "编码错误",
+            "denial_reason": "手术编码与实际操作不符",
+            "appeal_result": "成功",
+            "evidence_provided": [
+                "手术记录单",
+                "麻醉记录",
+                "术前讨论记录"
+            ],
+            "argument_summary": "提供了完整的手术记录，证明编码符合诊疗实际过程"
+        }
+    ]
+}

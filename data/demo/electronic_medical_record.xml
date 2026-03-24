@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MedicalRecord>
+  <PatientInfo>
+    <Name>王建国</Name>
+    <Gender>男</Gender>
+    <Age>65</Age>
+    <MedicareCard>ZHEJ196105120045</MedicareCard>
+    <InHospitalID>HN202603180112</InHospitalID>
+    <AdmissionDate>2026-03-18</AdmissionDate>
+    <DischargeDate>2026-03-22</DischargeDate>
+    <Department>神经内科</Department>
+  </PatientInfo>
+
+  <AdmissionDiagnosis>
+    <Diagnosis>
+      <Name>脑梗死后遗症</Name>
+      <ICD10>IC69.3</ICD12>
+      <Date>2026-03-18</Date>
+    </Diagnosis>
+    <Diagnosis>
+      <Name>高血压病3级</Name>
+      <ICD10>I10</ICD10>
+      <Date>2026-03-18</Date>
+    </Diagnosis>
+  </AdmissionDiagnosis>
+
+  <ChiefComplaint>
+    <Complaint>右侧肢体活动不利4个月</Complaint>
+    <Duration>4个月</Duration>
+  </ChiefComplaint>
+
+  <PastHistory>
+    <History>
+      <Type>脑梗死</Type>
+      <OnsetDate>2025-10-15</OnsetDate>
+      <Description>急性脑梗死，经治疗后遗留右侧肢体活动不利</Description>
+    </History>
+    <History>
+      <Type>高血压</Type>
+      <OnsetDate>2020-01-01</OnsetDate>
+      <Description>高血压病史5年，长期服药控制</Description>
+    </History>
+  </PastHistory>
+
+  <PhysicalExamination>
+    <VitalSigns>
+      <Temperature>36.7</Temperature>
+      <Pulse>72</Pulse>
+      <Respiration>18</Respiration>
+      <BP>135/82</BP>
+    </VitalSigns>
+    <Neurological>
+      <Description>神志清楚，言语流利。右侧肢体肌力IV级，肌张力轻度增高。右侧巴氏征阳性。</Description>
+    </Neurological>
+  </PhysicalExamination>
+
+  <Treatment>
+    <Medication>
+      <Name>依达拉奉注射液</Name>
+      <Dose>20mg</Dose>
+      <Frequency>bid</Frequency>
+      <Route>ivgtt</Route>
+      <StartDate>2026-03-18</StartDate>
+      <EndDate>2026-03-22</EndDate>
+      <Quantity>20</Quantity>
+    </Medication>
+    <Medication>
+      <Name>阿司匹林肠溶片</Name>
+      <Dose>100mg</Dose>
+      <Frequency>qd</Frequency>
+      <Route>po</Route>
+      <StartDate>2026-03-18</StartDate>
+      <EndDate>2026-03-22</EndDate>
+      <Quantity>6</Quantity>
+    </Medication>
+    <Procedure>
+      <Name>经颅多普勒超声（TCD）</Name>
+      <Date>2026-03-19</Date>
+      <Result>双侧大脑中动脉流速轻度增高，血流阻力指数轻度升高</Result>
+    </Procedure>
+  </Treatment>
+
+  <DischargeSummary>
+    <Condition>病情稳定，右侧肢体活动较前好转</Condition>
+    <MedicationAtDischarge>
+      <Item>
+        <Name>阿司匹林肠溶片</Name>
+        <Dose>100mg qd</Dose>
+      </Item>
+      <Item>
+        <Name>硝苯地平控释片</Name>
+        <Dose>30mg qd</Dose>
+      </Item>
+    </MedicationAtDischarge>
+    <FollowUp>
+      <Department>神经内科门诊</Department>
+      <Instruct>1周后复查，不适随诊</Instruct>
+    </FollowUp>
+  </DischargeSummary>
+</MedicalRecord>

@@ -1,0 +1,181 @@
+{
+  "version": "1.0.0",
+  "description": "DRG/DIP 相关医保拒付规则库",
+  "rules": [
+    {
+      "id": "DRIFT001",
+      "name": "诊断编码与主要诊断不符",
+      "type": "diagnosis_matching",
+      "keywords": ["主要诊断", "编码错误", "DRG入组", "诊断不匹配"],
+      "match_patterns": [
+        "^主要诊断(?:编码|不匹配|不符|错误)",
+        "DRG入组失败.*诊断",
+        "入组.*诊断不符合"
+      ],
+      "response_template": "主要诊断编码与实际病历记录不符，导致DRG入组错误。请提供准确的诊断编码。",
+      "reference_clauses": [
+        "《医疗保障基金结算清单填写指南》第X条",
+        "DRG分组器使用规范第X章"
+      ],
+      "appeal_arguments": [
+        "提供病历摘要证明主要诊断的正确性",
+        "说明其他诊断与主要诊断的关联性",
+        "引用临床路径说明诊断顺序的合理性"
+      ]
+    },
+    {
+      "id": "DRIFT002",
+      "name": "手术编码与操作不符",
+      "type": "procedure_matching",
+      "keywords": ["手术编码", "操作编码", "微创转开放", "手术升级"],
+      "match_patterns": [
+        "^手术(?:编码|操作).*不符",
+        "微创转开放.*编码",
+        "手术升级.*不符"
+      ],
+      "response_template": "手术操作编码与实际手术记录不符。请补充手术记录以证明编码准确性。",
+      "reference_clauses": [
+        "《手术操作分类代码表》第X版",
+        "医保结算清单编码规范第X条"
+      ],
+      "appeal_arguments": [
+        "提供手术记录证明操作的复杂性和必要性",
+        "说明从微创转为开放手术的医疗原因",
+        "引用临床指南说明手术方式选择的合理性"
+      ]
+    },
+    {
+      "id": "DRIFT003",
+      "name": "低风险死亡率病例',
+      "type": "risk_adjustment",
+      "keywords": ["低风险死亡率", "死亡率异常", "DRG例外"],
+      "match_patterns": [
+        "低风险死亡率病例",
+        "死亡率异常.*DRG",
+        "DRG.*死亡率超标"
+      ],
+      "response_template": "该病例被标记为低风险死亡率病例，需提供充分的医疗证明。",
+      "reference_clauses": [
+        "DRG分组器低风险死亡率列表",
+        "医疗质量监测规范"
+      ],
+      "appeal_arguments": [
+        "提供完整的病历资料证明病情的复杂性",
+        "说明并发症或合并症的严重程度",
+        "引用多学科会诊记录证明诊疗难度"
+      ]
+    },
+    {
+      "id": "DRIFT004",
+      "name": "非预期再入院",
+      "type": "readmission",
+      "keywords": ["非预期再入院", "再入院拒付", "30天再入院"],
+      "match_patterns": [
+        "非预期再入院",
+        "30天内再入院.*拒付",
+        "再入院.*不符合"
+      ],
+      "response_template": "该再入院被认定为非预期再入院，需提供医学证明。",
+      "reference_clauses": [
+        "医保非预期再入院判定标准",
+        "医疗质量评估规范"
+      ],
+      "appeal_arguments": [
+        "说明再入院的医学必要性",
+        "提供首次出院评估不足的证据",
+        "引用病情变化的时间线证明"
+      ]
+    },
+    {
+      "id": "DRIFT005",
+      "name": "DRG分组器版本不匹配",
+      "type": "version_control",
+      "keywords": ["版本不匹配", "分组器版本", "版本差异"],
+      "match_patterns": [
+        "版本不匹配.*DRG",
+        "分组器.*版本错误",
+        "版本差异.*结算"
+      ],
+      "response_template": "DRG分组器版本与医保系统不一致，导致分组结果差异。",
+      "reference_clauses": [
+        "医保DRG分组器使用通知",
+        "版本管理规范"
+      ],
+      "appeal_arguments": [
+        "说明使用分组器版本的合法性",
+        "提供版本差异的详细对比",
+        "申请使用最新版分组器重新分组"
+      ]
+    },
+    {
+      "id": "DRIFT006",
+      "name": "合并症与并发症(CC/MCC)未识别",
+      "type": "comorbidity",
+      "keywords": ["CC", "MCC", "合并症", "并发症", "权重"],
+      "match_patterns": [
+        "(?:CC|MCC).*未识别",
+        "合并症.*遗漏",
+        "并发症.*漏填",
+        "权重.*合并症"
+      ],
+      "response_template": "系统未识别患者的合并症与并发症，导致DRG权重偏低。",
+      "reference_clauses": [
+        "DRG分组器CC/MCC列表",
+        "编码规范"
+      ],
+      "appeal_arguments": [
+        "提供病历中合并症/并发症的明确记录",
+        "说明合并症对治疗方案的影响",
+        "引用ICD编码规则证明合并症的正确性"
+      ]
+    },
+    {
+      "id": "DRIFT007",
+      "name": "住院天数异常",
+      "type": "length_of_stay",
+      "keywords": ["住院天数", "超长住院", "超短住院", "LOS"],
+      "match_patterns": [
+        "住院天数.*异常",
+        "超长住院.*DRG",
+        "LOS.*超标"
+      ],
+      "response_template": "住院天数超出DRG预期范围，需提供医学合理性证明。",
+      "reference_clauses": [
+        "DRG预期住院天数列表",
+        "医疗资源使用规范"
+      ],
+      "appeal_arguments": [
+        "说明住院天数延长的医学原因",
+        "提供每日病情变化记录",
+        "引用临床路径说明治疗必要性"
+      ]
+    },
+    {
+      "id": "DRIFT008",
+      "name": "费用异常偏离",
+      "type": "cost outlier",
+      "keywords": ["费用异常", "成本 outlier", "费用偏离", "高费用"],
+      "match_patterns": [
+        "费用.*异常.*DRG",
+        "成本outlier.*不符",
+        "高费用.*未批准"
+      ],
+      "response_template": "费用超出DRG预期范围，需提供成本 outlier 认定。",
+      "reference_clauses": [
+        "DRG费用异常标准",
+        "成本 outlier 认定指南"
+      ],
+      "appeal_arguments": [
+        "提供详细的费用清单和成本构成",
+        "说明费用异常的特殊原因",
+        "引用医疗资源消耗情况证明"
+      ]
+    }
+  ],
+  "metadata": {
+    "created_date": "2026-03-24",
+    "last_updated": "2026-03-24",
+    "version": "1.0.0",
+    "author": "医保申诉模拟器"
+  }
+}

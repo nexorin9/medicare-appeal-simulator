@@ -1,0 +1,673 @@
+{% extends "layout.html" %}
+
+{% block title %}策略生成 - 医保申诉模拟器{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>申诉策略生成</h5>
+            </div>
+            <div class="card-body">
+                <!-- 策略配置 -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">分析设置</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="useLLM" checked>
+                                    <label class="form-check-label" for="useLLM">
+                                        使用 LLM 深度分析
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="useHistory" checked>
+                                    <label class="form-check-label" for="useHistory">
+                                        参考历史案例
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeEvidence">
+                                    <label class="form-check-label" for="includeEvidence">
+                                        自动提取证据链
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">快速上手</h6>
+                            </div>
+                            <div class="card-body small text-muted">
+                                <p class="mb-1">方式 1: 上传拒付文件</p>
+                                <ul class="mb-0 ps-3">
+                                    <li>返回 <a href="/upload">上传页面</a> 选择文件</li>
+                                </ul>
+                                <hr>
+                                <p class="mb-1">方式 2: 直接输入拒付信息</p>
+                                <ul class="mb-0 ps-3">
+                                    <li>拒付类型: 材料不全 / 编码错误 / 超限用药 / 重复检查 / 非适应症 / DRG相关</li>
+                                    <li>拒付原因: 详细描述拒付理由</li>
+                                    <li>电子病历: 粘贴相关病历记录（可选）</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 拒付信息输入 -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">拒付信息</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">拒付类型</label>
+                                <select class="form-select" id="denialType">
+                                    <option value="材料不全">材料不全</option>
+                                    <option value="编码错误">编码错误</option>
+                                    <option value="超限用药">超限用品">超限用药</option>
+                                    <option value="重复检查">重复检查</option>
+                                    <option value="非适应症">非适应症</option>
+                                    <option value="DRG相关">DRG相关</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">拒付金额</label>
+                                <input type="number" class="form-control" id="denialAmount" placeholder="元" value="0">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">病历号</label>
+                                <input type="text" class="form-control" id="medicalRecordId" placeholder="病历号">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">拒付原因</label>
+                            <textarea class="form-control" id="denialReason" rows="3" placeholder="请详细描述拒付原因..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">电子病历（可选）</label>
+                            <textarea class="form-control" id="medicalEvidence" rows="5" placeholder="可选：粘贴相关病历记录以帮助生成证据链..."></textarea>
+                        </div>
+                        <button type="button" class="btn btn-success" id="generateBtn">
+                            <i class="bi bi-lightning-charge me-2"></i>生成策略
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="loadSampleBtn">
+                            <i class="bi bi-file-earmark-text me-2"></i>加载示例
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 生成结果 -->
+                <div class="card d-none" id="strategyResultCard">
+                    <div class="card-header bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">策略结果</h6>
+                            <div>
+                                <button type="button" class="btn btn-sm btn-outline-primary me-2" id="copyBtn">
+                                    <i class="bi bi-copy"></i> 复制
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success me-2" id="exportWordBtn">
+                                    <i class="bi bi-file-earmark-word"></i> 导出 Word
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-info me-2" id="exportHtmlBtn">
+                                    <i class="bi bi-file-earmark-text"></i> 导出 HTML
+                                </button>
+                                <button type="button" class="btn btn-sm btn-success" id="saveBtn">
+                                    <i class="bi bi-save"></i> 保存
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="strategyContent">
+                            <!-- 策略内容将在这里显示 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 策略要点 -->
+                <div class="card mt-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">策略要点</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress mb-3">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <div class="list-group" id="strategyPoints"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStrategy = null;
+
+// 加载示例数据
+document.getElementById('loadSampleBtn').addEventListener('click', function() {
+    document.getElementById('denialType').value = '材料不全';
+    document.getElementById('denialAmount').value = 5000;
+    document.getElementById('denialReason').value = '病历记录不完整，缺少术前检查报告和知情同意书';
+    document.getElementById('medicalEvidence').value = '患者于2024-01-15入院，主诉...' +
+        '手术记录显示手术顺利，但缺少术前讨论记录。' +
+        '麻醉记录完整，但未见签字的知情同意书。';
+    showInfo('示例数据已加载');
+});
+
+// 生成策略
+document.getElementById('generateBtn').addEventListener('click', async function() {
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>处理中...';
+
+    try {
+        const denialNotice = {
+            deny_reasons: [document.getElementById('denialReason').value],
+            deny_amount: parseFloat(document.getElementById('denialAmount').value) || 0,
+            medical_record_id: document.getElementById('medicalRecordId').value,
+            denial_type: document.getElementById('denialType').value
+        };
+
+        const response = await fetch('/api/v1/generate_strategy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                denial_notice: denialNotice,
+                medical_evidence: document.getElementById('medicalEvidence').value,
+                use_llm: document.getElementById('useLLM').checked,
+                use_history: document.getElementById('useHistory').checked
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            currentStrategy = data.data;
+            displayStrategy(data.data);
+            showSuccess('策略生成成功！');
+        } else {
+            showError(data.error || '生成失败');
+        }
+    } catch (error) {
+        showError('生成失败: ' + error.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-lightning-charge me-2"></i>生成策略';
+    }
+});
+
+function displayStrategy(strategy) {
+    const contentDiv = document.getElementById('strategyContent');
+
+    // 更新历史案例相似度
+    let similarCasesHtml = '';
+    if (strategy.similar_cases && strategy.similar_cases.length > 0) {
+        similarCasesHtml = '<div class="mt-3"><h6>相似成功案例参考</h6><div class="list-group">';
+        similarCasesHtml += strategy.similar_cases.slice(0, 3).map(c => `
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <strong>${c.case?.denial_type || c.denial_type}</strong>
+                    <small>相关性: ${c.relevance_score || c.similarity_score || 0}%</small>
+                </div>
+                <p class="mb-1">${c.case?.denial_reason || c.denial_reason}</p>
+                <small>成功率: ${c.case?.appeal_result === '成功' ? '成功' : '待定'}</small>
+            </div>
+        `).join('');
+        similarCasesHtml += '</div></div>';
+    }
+
+    // 评分进度条
+    let progressColor = 'bg-success';
+    if (strategy.success_probability < 40) progressColor = 'bg-danger';
+    else if (strategy.success_probability < 70) progressColor = 'bg-warning';
+
+    let html = `
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card border-success mb-3">
+                    <div class="card-body">
+                        <div class="text-success mb-1">申诉成功率预测</div>
+                        <div class="display-4 fw-bold">${strategy.success_probability || 0}%</div>
+                        <div class="progress">
+                            <div class="progress-bar ${progressColor}" role="progressbar"
+                                 style="width: ${strategy.success_probability || 0}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col">
+                        <div class="text-muted mb-1">策略置信度</div>
+                        <div class="h5 fw-bold">${strategy.confidence_score || 0}%</div>
+                    </div>
+                    <div class="col">
+                        <div class="text-muted mb-1">风险等级</div>
+                        <span class="badge bg-${strategy.risk_level === '低' ? 'success' : strategy.risk_level === '中' ? 'warning' : 'danger'}">
+                            ${strategy.risk_level}
+                        </span>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="text-muted mb-1">拒付类型</div>
+                    <div class="badge bg-secondary">${strategy.denial_type || '未知'}</div>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="card mb-3">
+            <div class="card-header bg-light">拒付原因分析</div>
+            <div class="card-body">
+                ${strategy.llm_analysis?.medical_explanation ? `
+                    <div class="alert alert-info">
+                        <h6>LLM 医学解释</h6>
+                        <p class="mb-0">${strategy.llm_analysis.medical_explanation}</p>
+                    </div>
+                ` : '<p class="text-muted">未使用 LLM 分析</p>'}
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-light">证据Gap分析</div>
+            <div class="card-body">
+                <p class="mb-0"> ${strategy.evidence_gap_analysis || '无相关分析'}</p>
+            </div>
+        </div>
+
+        ${similarCasesHtml}
+    `;
+
+    contentDiv.innerHTML = html;
+
+    // 显示策略要点
+    const pointsDiv = document.getElementById('strategyPoints');
+    if (strategy.strategy_points && strategy.strategy_points.length > 0) {
+        pointsDiv.innerHTML = strategy.strategy_points.map((point, index) => `
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <h6 class="mb-1">
+                        ${point.point_type === 'argument' ? '<i class="bi bi-chat-text text-primary"></i>' :
+                         point.point_type === 'evidence' ? '<i class="bi bi-file-earmark-text text-success"></i>' :
+                         '<i class="bi bi-check-circle text-info"></i>'}
+                        ${point.title || `策略要点 ${index + 1}`}
+                    </h6>
+                    <small class="text-muted">${point.relevance_score || 0}% 相关性</small>
+                </div>
+                <p class="mb-1">${point.content}</p>
+                ${point.supporting_rules && point.supporting_rules.length > 0 ?
+                  `<small class="text-muted">支持规则: ${point.supporting_rules.join(', ')}</small>` : ''}
+            </div>
+        `).join('');
+    } else {
+        pointsDiv.innerHTML = '<p class="text-muted">暂无策略要点</p>';
+    }
+
+    document.getElementById('strategyResultCard').classList.remove('d-none');
+}
+
+// 复制策略
+document.getElementById('copyBtn').addEventListener('click', function() {
+    if (currentStrategy) {
+        const text = JSON.stringify(currentStrategy, null, 2);
+        navigator.clipboard.writeText(text).then(() => {
+            showSuccess('已复制到剪贴板');
+        });
+    }
+});
+
+// 保存策略
+document.getElementById('saveBtn').addEventListener('click', async function() {
+    if (!currentStrategy) {
+        showError('无可保存的策略');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/v1/save_strategy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ strategy: currentStrategy })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            showSuccess(`策略已保存到: ${data.data.file_path}`);
+        } else {
+            showError(data.error || '保存失败');
+        }
+    } catch (error) {
+        showError('保存失败: ' + error.message);
+    }
+});
+
+// 导出为 Word
+document.getElementById('exportWordBtn').addEventListener('click', function() {
+    if (!currentStrategy) {
+        showError('无可导出的策略');
+        return;
+    }
+
+    // 生成Word格式内容
+    const title = `医保申诉策略 - ${currentStrategy.denial_type}`;
+    const date = new Date().toLocaleString('zh-CN');
+
+    let htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>${title}</title>
+            <style>
+                body { font-family: "Microsoft YaHei", sans-serif; line-height: 1.6; padding: 40px; }
+                h1 { color: #0d6efd; border-bottom: 2px solid #0d6efd; padding-bottom: 10px; }
+                h2 { color: #333; margin-top: 30px; }
+                h3 { color: #555; }
+                .info { margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; }
+                .success-rate { font-size: 36px; color: #198754; font-weight: bold; }
+                .progress-bar-container { width: 200px; height: 20px; background: #e9ecef; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+                .progress-bar { height: 100%; background: #198754; border-radius: 10px; }
+                .card { border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; margin: 15px 0; }
+                .card-header { background: #f8f9fa; font-weight: bold; padding: 10px; border-bottom: 1px solid #dee2e6; }
+                .badge { padding: 4px 8px; border-radius: 3px; color: white; }
+                .badge-success { background: #198754; }
+                .badge-warning { background: #ffc107; color: #000; }
+                .badge-danger { background: #dc3545; }
+                table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+                th, td { border: 1px solid #dee2e6; padding: 8px; text-align: left; }
+                th { background: #f8f9fa; font-weight: bold; }
+                ul, ol { margin: 10px 0; padding-left: 30px; }
+                .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #dee2e6; color: #6c757d; font-size: 12px; }
+            </style>
+        </head>
+        <body>
+            <h1>${title}</h1>
+            <div class="info">
+                <div><strong>策略编号:</strong> ${currentStrategy.strategy_id || 'N/A'}</div>
+                <div><strong>拒付通知ID:</strong> ${currentStrategy.denial_notice_id || 'N/A'}</div>
+                <div><strong>拒付类型:</strong> ${currentStrategy.denial_type || 'N/A'}</div>
+                <div><strong>拒付原因:</strong> ${currentStrategy.denial_reason || 'N/A'}</div>
+                <div><strong>拒付金额:</strong> ¥${(currentStrategy.denial_amount || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}</div>
+                <div><strong>生成时间:</strong> ${date}</div>
+            </div>
+
+            <h2>综合评估</h2>
+            <div class="card">
+                <div class="success-rate">${(currentStrategy.success_probability || 0).toFixed(1)}%<span style="font-size: 16px; color: #6c757d;"> 申诉成功率</span></div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: ${currentStrategy.success_probability || 0}%"></div>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 20px;">
+                    <div>
+                        <div style="color: #6c757d;">策略置信度</div>
+                        <div><strong>${(currentStrategy.confidence_score || 0).toFixed(1)}%</strong></div>
+                    </div>
+                    <div>
+                        <div style="color: #6c757d;">风险等级</div>
+                        <div>
+                            <span class="badge ${currentStrategy.risk_level === '低' ? 'badge-success' : currentStrategy.risk_level === '中' ? 'badge-warning' : 'badge-danger'}">${currentStrategy.risk_level || '未知'}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>拒付原因分析</h2>
+            <div class="card">
+                <div class="card-header">LLM 医学解释</div>
+                <div>${currentStrategy.llm_analysis?.medical_explanation || '未进行 LLM 分析'}</div>
+            </div>
+
+            <h2>证据Gap分析</h2>
+            <div class="card">
+                <div>${currentStrategy.evidence_gap_analysis || '暂无证据Gap分析'}</div>
+            </div>
+
+            <h2>申诉策略要点</h2>
+            ${currentStrategy.strategy_points && currentStrategy.strategy_points.length > 0
+                ? currentStrategy.strategy_points.map((point, index) => `
+                    <div class="card">
+                        <div class="card-header">策略要点 ${index + 1}: ${point.title || ''}</div>
+                        <div>${point.content || ''}</div>
+                        ${point.supporting_rules && point.supporting_rules.length > 0
+                            ? `<div style="margin-top: 10px; font-size: 12px; color: #6c757d;">
+                                支持规则: ${point.supporting_rules.join(', ')}
+                            </div>` : ''}
+                    </div>
+                `).join('')
+                : '<p>暂无策略要点</p>'
+            }
+
+            <h2>相似成功案例参考</h2>
+            ${currentStrategy.similar_cases && currentStrategy.similar_cases.length > 0
+                ? `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>案例ID</th>
+                            <th>拒付类型</th>
+                            <th>拒付原因</th>
+                            <th>成功率</th>
+                            <th>相关性</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${currentStrategy.similar_cases.slice(0, 5).map(c => `
+                            <tr>
+                                <td>${c.case?.case_id || 'N/A'}</td>
+                                <td>${c.case?.denial_type || c.denial_type || 'N/A'}</td>
+                                <td>${c.case?.denial_reason || c.denial_reason || 'N/A'}</td>
+                                <td>${c.case?.appeal_result || 'N/A'}</td>
+                                <td>${(c.relevance_score || c.similarity_score || 0).toFixed(1)}%</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                `
+                : '<p>暂无相似案例参考</p>'
+            }
+
+            <div class="footer">
+                <p><strong>医保申诉模拟器 - 策略报告</strong></p>
+                <p>本报告由医保申诉模拟器自动生成，仅供参考。</p>
+                <p>生成时间: ${date}</p>
+            </div>
+        </body>
+        </html>
+    `;
+
+    // 创建 Blob 并下载
+    const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `策略_${currentStrategy.strategy_id || '申诉策略'}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showSuccess('Word 文档导出成功');
+});
+
+// 导出为 HTML
+document.getElementById('exportHtmlBtn').addEventListener('click', function() {
+    if (!currentStrategy) {
+        showError('无可导出的策略');
+        return;
+    }
+
+    letHtmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>医保申诉策略 - ${currentStrategy.denial_type}</title>
+            <style>
+                body { font-family: 'Microsoft YaHei', sans-serif; line-height: 1.6; padding: 40px; max-width: 1000px; margin: 0 auto; background: #fff; }
+                h1 { color: #0d6efd; border-bottom: 2px solid #0d6efd; padding-bottom: 10px; }
+                h2 { color: #333; margin-top: 30px; }
+                h3 { color: #555; }
+                .info { margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; }
+                .info p { margin: 8px 0; }
+                .success-rate { font-size: 36px; color: #198754; font-weight: bold; }
+                .progress-bar-container { width: 200px; height: 20px; background: #e9ecef; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+                .progress-bar { height: 100%; background: #198754; border-radius: 10px; transition: width 0.3s; }
+                .card { border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; margin: 15px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+                .card-header { background: #f8f9fa; font-weight: bold; padding: 10px; border-bottom: 1px solid #dee2e6; }
+                .badge { padding: 4px 8px; border-radius: 3px; color: white; font-size: 12px; }
+                .badge-success { background: #198754; }
+                .badge-warning { background: #ffc107; color: #000; }
+                .badge-danger { background: #dc3545; }
+                table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+                th, td { border: 1px solid #dee2e6; padding: 8px; text-align: left; }
+                th { background: #f8f9fa; font-weight: bold; }
+                ul, ol { margin: 10px 0; padding-left: 30px; }
+                .alert { padding: 12px 16px; border-radius: 5px; margin: 10px 0; }
+                .alert-info { background: #cff4ff; color: #055160; }
+                .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #dee2e6; color: #6c757d; font-size: 12px; text-align: center; }
+                .header-actions { display: flex; gap: 10px; margin-bottom: 20px; }
+                .action-btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+                .btn-print { background: #0d6efd; color: white; }
+                .btn-print:hover { background: #0a58ca; }
+                @media print {
+                    .header-actions { display: none; }
+                    body { padding: 20px; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="header-actions">
+                <button class="action-btn btn-print" onclick="window.print()"><i class="bi bi-printer"></i> 打印/保存PDF</button>
+            </div>
+            <h1>医保申诉策略</h1>
+            <div class="info">
+                <p><strong>策略编号:</strong> ${currentStrategy.strategy_id || 'N/A'}</p>
+                <p><strong>拒付通知ID:</strong> ${currentStrategy.denial_notice_id || 'N/A'}</p>
+                <p><strong>拒付类型:</strong> ${currentStrategy.denial_type || 'N/A'}</p>
+                <p><strong>拒付原因:</strong> ${currentStrategy.denial_reason || 'N/A'}</p>
+                <p><strong>拒付金额:</strong> ¥${(currentStrategy.denial_amount || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}</p>
+                <p><strong>生成时间:</strong> ${new Date().toLocaleString('zh-CN')}</p>
+            </div>
+
+            <h2>综合评估</h2>
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="color: #6c757d; margin-bottom: 5px;">申诉成功率预测</div>
+                        <div class="success-rate">${(currentStrategy.success_probability || 0).toFixed(1)}%</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: ${currentStrategy.success_probability || 0}%"></div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 20px; flex-wrap: wrap;">
+                    <div>
+                        <div style="color: #6c757d; font-size: 14px;">策略置信度</div>
+                        <div><strong>${(currentStrategy.confidence_score || 0).toFixed(1)}%</strong></div>
+                    </div>
+                    <div>
+                        <div style="color: #6c757d; font-size: 14px;">风险等级</div>
+                        <div>
+                            <span class="badge ${currentStrategy.risk_level === '低' ? 'badge-success' : currentStrategy.risk_level === '中' ? 'badge-warning' : 'badge-danger'}">${currentStrategy.risk_level || '未知'}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>拒付原因分析</h2>
+            <div class="card">
+                <div class="card-header">LLM 医学解释</div>
+                <div class="alert alert-info">${currentStrategy.llm_analysis?.medical_explanation || '未进行 LLM 分析'}</div>
+            </div>
+
+            <h2>证据Gap分析</h2>
+            <div class="card">
+                <div>${currentStrategy.evidence_gap_analysis || '暂无证据Gap分析'}</div>
+            </div>
+
+            <h2>申诉策略要点</h2>
+            ${currentStrategy.strategy_points && currentStrategy.strategy_points.length > 0
+                ? currentStrategy.strategy_points.map((point, index) => `
+                    <div class="card">
+                        <div class="card-header"><strong>策略要点 ${index + 1}</strong>: ${point.title || ''}</div>
+                        <div>${point.content || ''}</div>
+                        ${point.supporting_rules && point.supporting_rules.length > 0
+                            ? `<div style="margin-top: 10px; font-size: 12px; color: #6c757d;">
+                                <strong>支持规则:</strong> ${point.supporting_rules.join(', ')}
+                            </div>` : ''}
+                    </div>
+                `).join('')
+                : '<p>暂无策略要点</p>'
+            }
+
+            <h2>相似成功案例参考</h2>
+            ${currentStrategy.similar_cases && currentStrategy.similar_cases.length > 0
+                ? `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>案例ID</th>
+                            <th>拒付类型</th>
+                            <th>拒付原因</th>
+                            <th>申诉结果</th>
+                            <th>相关性</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${currentStrategy.similar_cases.slice(0, 5).map(c => `
+                            <tr>
+                                <td>${c.case?.case_id || 'N/A'}</td>
+                                <td>${c.case?.denial_type || c.denial_type || 'N/A'}</td>
+                                <td>${c.case?.denial_reason || c.denial_reason || 'N/A'}</td>
+                                <td>${c.case?.appeal_result || 'N/A'}</td>
+                                <td>${(c.relevance_score || c.similarity_score || 0).toFixed(1)}%</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                `
+                : '<p>暂无相似案例参考</p>'
+            }
+
+            <div class="footer">
+                <p><strong>医保申诉模拟器 - 策略报告</strong></p>
+                <p>本报告由医保申诉模拟器自动生成，仅供参考。</p>
+                <p>生成时间: ${new Date().toLocaleString('zh-CN')} | 策略ID: ${currentStrategy.strategy_id}</p>
+            </div>
+
+            <script>
+                // 在浏览器控制台打印策略数据
+                console.log('Strategy Data:', ${JSON.stringify(currentStrategy, null, 2)});
+            </script>
+        </body>
+        </html>
+    `;
+
+    // 创建 Blob 并下载
+    const blob = new Blob(['\ufeff', htmlContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `策略_${currentStrategy.strategy_id || '申诉策略'}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showSuccess('HTML 报告导出成功');
+});
+</script>
+{% endblock %}

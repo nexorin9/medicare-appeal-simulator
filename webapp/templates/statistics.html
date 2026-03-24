@@ -1,0 +1,720 @@
+{% extends "layout.html" %}
+
+{% block title %}统计信息 - 医保申诉模拟器{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.css">
+<style>
+    .echarts-container {
+        width: 100%;
+        height: 400px;
+    }
+    .stats-card {
+        text-align: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .stats-card .value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #0d6efd;
+    }
+    .stats-card .label {
+        color: #6c757d;
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+    }
+    .stats-card.success .value { color: #198754; }
+    .stats-card.warning .value { color: #ffc107; }
+    .stats-card.info .value { color: #0dcaf0; }
+    .chart-card {
+        min-height: 450px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>拒付与申诉统计</h5>
+            </div>
+            <div class="card-body">
+                <!-- 统计概览 -->
+                <div class="row mb-4">
+                    <div class="col-md-3 col-6">
+                        <div class="stats-card">
+                            <div class="value">{{ stats.total | default(0) }}</div>
+                            <div class="label">历史案例总数</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stats-card success">
+                            <div class="value">{{ "%.1f"|format(stats.success_rate | default(0)) }}%</div>
+                            <div class="label">平均申诉成功率</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stats-card info">
+                            <div class="value">{{ stats.by_result.get('成功', 0) | default(0) }}</div>
+                            <div class="label">成功申诉数量</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stats-card warning">
+                            <div class="value">{{ stats.by_type | length | default(0) }}</div>
+                            <div class="label">拒付类型数量</div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- 图表展示区域 -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="mb-3"><i class="bi bi-pie-chart me-2"></i>拒付类型分布</h6>
+                        <div class="card chart-card">
+                            <div class="card-body">
+                                <div id="denialTypeChart" class="echarts-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="mb-3"><i class="bi bi-bar-chart me-2"></i>申诉结果分布</h6>
+                        <div class="card chart-card">
+                            <div class="card-body">
+                                <div id="appealResultChart" class="echarts-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 月份趋势与科室统计 -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="mb-3"><i class="bi bi-calendar-date me-2"></i>申诉趋势（按月份）</h6>
+                        <div class="card chart-card">
+                            <div class="card-body">
+                                <div id="monthlyTrendChart" class="echarts-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="mb-3"><i class="bi bi-people me-2"></i>高频科室统计</h6>
+                        <div class="card chart-card">
+                            <div class="card-body">
+                                <div id="departmentChart" class="echarts-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据表格 -->
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="mb-3"><i class="bi bi-table me-2"></i>详细数据</h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <ul class="nav nav-tabs" id="dataTabs" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" id="type-tab" data-bs-toggle="tab"
+                                                data-bs-target="#type-panel" type="button">按拒付类型</button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="result-tab" data-bs-toggle="tab"
+                                                data-bs-target="#result-panel" type="button">按申诉结果</button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="department-tab" data-bs-toggle="tab"
+                                                data-bs-target="#department-panel" type="button">按科室</button>
+                                    </li>
+                                </ul>
+                                <div class="tab-content mt-3" id="dataTabsContent">
+                                    <div class="tab-pane fade show active" id="type-panel">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover" id="typeTable">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>拒付类型</th>
+                                                        <th>数量</th>
+                                                        <th>占比</th>
+                                                        <th>进度条</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% if stats.by_type %}
+                                                        {% for type, count in stats.by_type.items() %}
+                                                        <tr>
+                                                            <td>{{ type }}</td>
+                                                            <td>{{ count }}</td>
+                                                            <td>{{ "%.1f"%(count / stats.total * 100) if stats.total > 0 else 0 }}%</td>
+                                                            <td>
+                                                                <div class="progress" style="height: 20px;">
+                                                                    <div class="progress-bar bg-primary" role="progressbar"
+                                                                         style="width: {{ (count / stats.total * 100) | round(1) }}%"></div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    {% else %}
+                                                        <tr><td colspan="4" class="text-center text-muted">暂无数据</td></tr>
+                                                    {% endif %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="result-panel">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover" id="resultTable">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>申诉结果</th>
+                                                        <th>数量</th>
+                                                        <th>占比</th>
+                                                        <th>进度条</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% if stats.by_result %}
+                                                        {% for result, count in stats.by_result.items() %}
+                                                        <tr>
+                                                            <td>
+                                                                <span class="badge
+                                                                    {% if result == '成功' %}bg-success
+                                                                    {% elif result == '失败' %}bg-danger
+                                                                    {% else %}bg-warning{% endif %}">
+                                                                    {{ result }}
+                                                                </span>
+                                                            </td>
+                                                            <td>{{ count }}</td>
+                                                            <td>{{ "%.1f"%(count / stats.total * 100) if stats.total > 0 else 0 }}%</td>
+                                                            <td>
+                                                                <div class="progress" style="height: 20px;">
+                                                                    <div class="progress-bar{% if result == '成功' %} bg-success
+                                                                        {% elif result == '失败' %} bg-danger{% endif %}"
+                                                                         role="progressbar"
+                                                                         style="width: {{ (count / stats.total * 100) | round(1) }}%"></div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    {% else %}
+                                                        <tr><td colspan="4" class="text-center text-muted">暂无数据</td></tr>
+                                                    {% endif %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="department-panel">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover" id="departmentTable">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>科室</th>
+                                                        <th>申诉数量</th>
+                                                        <th>成功率</th>
+                                                        <th>拒付率</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% if stats.by_department %}
+                                                        {% for dept, data in stats.by_department.items() %}
+                                                        <tr>
+                                                            <td>{{ dept }}</td>
+                                                            <td>{{ data.count }}</td>
+                                                            <td>{{ "%.1f"%(data.success_rate * 100) if data.success_rate else 0 }}%</td>
+                                                            <td>{{ "%.1f"%(data.denial_rate * 100) if data.denial_rate else 0 }}%</td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    {% else %}
+                                                        <tr><td colspan="4" class="text-center text-muted">暂无数据</td></tr>
+                                                    {% endif %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 导出按钮 -->
+                <div class=" mt-4 d-flex flex-wrap justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-primary" id="exportCsvBtn">
+                        <i class="bi bi-file-earmark-spreadsheet me-2"></i>导出为 CSV
+                    </button>
+                    <button type="button" class="btn btn-outline-success" id="exportExcelBtn">
+                        <i class="bi bi-file-earmark-excel me-2"></i>导出为 Excel
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="refreshBtn">
+                        <i class="bi bi-arrow-clockwise me-2"></i>刷新数据
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 隐藏的报警容器 -->
+<div id="main-alert-container" style="display: none;"></div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- ECharts -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script>
+// 全局图表实例
+let denialTypeChart = null;
+let appealResultChart = null;
+let monthlyTrendChart = null;
+let departmentChart = null;
+
+// 初始化图表
+document.addEventListener('DOMContentLoaded', function() {
+    initCharts();
+    refreshData();
+
+    // 切换标签时重置图表大小
+    document.querySelectorAll('.nav-tabs .nav-link').forEach(tab => {
+        tab.addEventListener('shown.bs.tab', function() {
+            resizeCharts();
+        });
+    });
+
+    // 刷新按钮
+    document.getElementById('refreshBtn').addEventListener('click', refreshData);
+});
+
+// 初始化 ECharts 实例
+function initCharts() {
+    const deniedTypeEl = document.getElementById('denialTypeChart');
+    const appealResultEl = document.getElementById('appealResultChart');
+    const monthlyTrendEl = document.getElementById('monthlyTrendChart');
+    const departmentEl = document.getElementById('departmentChart');
+
+    if (deniedTypeEl) denialTypeChart = echarts.init(deniedTypeEl);
+    if (appealResultEl) appealResultChart = echarts.init(appealResultEl);
+    if (monthlyTrendEl) monthlyTrendChart = echarts.init(monthlyTrendEl);
+    if (departmentEl) departmentChart = echarts.init(departmentEl);
+}
+
+// 响应式调整图表大小
+function resizeCharts() {
+    [denialTypeChart, appealResultChart, monthlyTrendChart, departmentChart].forEach(chart => {
+        if (chart) chart.resize();
+    });
+}
+
+// 刷新数据
+function refreshData() {
+    fetch('/api/get_statistics')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.data) {
+                updateStatisticsCards(data.data);
+                updateCharts(data.data);
+                updateTables(data.data);
+                showSuccess('数据刷新成功');
+            } else {
+                showError('刷新失败: ' + (data.error || '未知错误'));
+            }
+        })
+        .catch(err => {
+            console.error('刷新统计失败:', err);
+            showError('刷新失败: ' + err.message);
+        });
+}
+
+// 更新统计卡片
+function updateStatisticsCards(stats) {
+    const cards = document.querySelectorAll('.stats-card .value');
+    if (cards[0]) cards[0].textContent = stats.total || 0;
+    if (cards[1]) cards[1].textContent = (stats.success_rate || 0).toFixed(1) + '%';
+    if (cards[2]) cards[2].textContent = (stats.by_result?.['成功'] || 0);
+    if (cards[3]) cards[3].textContent = Object.keys(stats.by_type || {}).length;
+}
+
+// 更新图表
+function updateCharts(stats) {
+    // 拒付类型分布 - 饼图
+        if (denialTypeChart && stats.by_type && Object.keys(stats.by_type).length > 0) {
+        const typeNames = Object.keys(stats.by_type);
+        const typeValues = Object.values(stats.by_type);
+
+        denialTypeChart.setOption({
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}: {c} ({d}%)'
+            },
+            legend: {
+               orient: 'vertical',
+                right: '5%',
+                top: 'center'
+            },
+            series: [{
+                name: '拒付类型分布',
+                type: 'pie',
+                radius: ['40%', '70%'],
+                avoidLabelOverlap: false,
+                itemStyle: {
+                    borderRadius: 10,
+                    borderColor: '#fff',
+                    borderWidth: 2
+                },
+                label: {
+                    show: false
+                },
+               emphasis: {
+                    label: {
+                        show: true,
+                        fontSize: 16,
+                        fontWeight: 'bold'
+                    }
+                },
+                data: typeNames.map((name, index) => ({
+                    value: typeValues[index],
+                    name: name,
+                    itemStyle: { color: getColor(index) }
+                }))
+            }]
+        });
+    } else if (denialTypeChart) {
+        denialTypeChart.setOption({ title: { text: '暂无数据', textStyle: { fontSize: 14 } }, series: [] });
+    }
+
+    // 申诉结果分布 - 柱状图
+    if (appealResultChart && stats.by_result && Object.keys(stats.by_result).length > 0) {
+        const resultNames = Object.keys(stats.by_result);
+        const resultValues = Object.values(stats.by_result);
+
+        appealResultChart.setOption({
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}: {c} 例'
+            },
+            xAxis: {
+                type: 'category',
+                data: resultNames,
+                axisLabel: { interval: 0 }
+            },
+            yAxis: {
+                type: 'value',
+                name: '数量',
+                axisLabel: { formatter: '{value}' }
+            },
+            series: [{
+                data: resultValues,
+                type: 'bar',
+                itemStyle: {
+                    color: function(params) {
+                        const names = ['成功', '失败', '进行中'];
+                        const colors = ['#198754', '#dc3545', '#ffc107'];
+                        return colors[params.dataIndex] || '#0d6efd';
+                    }
+                },
+                label: {
+                    show: true,
+                    position: 'top',
+                    formatter: '{c}'
+                }
+            }],
+            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true }
+        });
+    } else if (appealResultChart) {
+        appealResultChart.setOption({ title: { text: '暂无数据', textStyle: { fontSize: 14 } }, series: [] });
+    }
+
+    // 月份趋势 - 折线图
+    if (monthlyTrendChart && stats.monthly && Object.keys(stats.monthly).length > 0) {
+        const months = Object.keys(stats.monthly);
+        const values = Object.values(stats.monthly);
+
+        monthlyTrendChart.setOption({
+            tooltip: {
+                trigger: 'axis',
+                formatter: '{b}: {c} 例'
+            },
+            xAxis: {
+                type: 'category',
+                data: months,
+                axisLabel: { rotate: 30 }
+            },
+            yAxis: {
+                type: 'value',
+                name: '申诉数量',
+                axisLabel: { formatter: '{value}' }
+            },
+            series: [{
+                data: values,
+                type: 'line',
+                smooth: true,
+                itemStyle: { color: '#0d6efd' },
+                lineStyle: { width: 3 },
+                symbol: 'circle',
+                symbolSize: 8,
+                label: {
+                    show: true,
+                    position: 'top',
+                    formatter: '{c}'
+                }
+            }],
+            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true }
+        });
+    } else if (monthlyTrendChart) {
+        monthlyTrendChart.setOption({ title: { text: '暂无数据', textStyle: { fontSize: 14 } }, series: [] });
+    }
+
+    // 科室统计 - 横向柱状图
+    if (departmentChart && stats.by_department && Object.keys(stats.by_department).length > 0) {
+        const departments = Object.keys(stats.by_department);
+        const values = departments.map(d => stats.by_department[d].count);
+
+        departmentChart.setOption({
+            tooltip: {
+                trigger: 'axis',
+                formatter: '{b}: {c} 例'
+            },
+            xAxis: {
+                type: 'value',
+                name: '申诉数量',
+                axisLabel: { formatter: '{value}' }
+            },
+            yAxis: {
+                type: 'category',
+                data: departments,
+                inverse: true
+            },
+            series: [{
+                data: values,
+                type: 'bar',
+                itemStyle: {
+                    color: '#6610f2',
+                    borderRadius: [0, 4, 4, 0]
+                },
+                label: {
+                    show: true,
+                    position: 'right',
+                    formatter: '{c}'
+                }
+            }],
+            grid: { left: '3%', right: '4%', top: '5%', bottom: '3%', containLabel: true }
+        });
+    } else if (departmentChart) {
+        departmentChart.setOption({ title: { text: '暂无数据', textStyle: { fontSize: 14 } }, series: [] });
+    }
+}
+
+// 更新表格
+function updateTables(stats) {
+    // 更新拒付类型表格
+    const typeTableBody = document.querySelector('#typeTable tbody');
+    if (typeTableBody) {
+        if (stats.by_type && Object.keys(stats.by_type).length > 0) {
+            typeTableBody.innerHTML = Object.entries(stats.by_type).map(([type, count]) => `
+                <tr>
+                    <td>${type}</td>
+                    <td>${count}</td>
+                    <td>${(count / stats.total * 100).toFixed(1)}%</td>
+                    <td>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-primary" role="progressbar"
+                                 style="width: ${(count / stats.total * 100).toFixed(1)}%"></div>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        } else {
+            typeTableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">暂无数据</td></tr>';
+        }
+    }
+
+    // 更新申诉结果表格
+    const resultTableBody = document.querySelector('#resultTable tbody');
+    if (resultTableBody) {
+        if (stats.by_result && Object.keys(stats.by_result).length > 0) {
+            resultTableBody.innerHTML = Object.entries(stats.by_result).map(([result, count]) => `
+                <tr>
+                    <td>
+                        <span class="badge ${result === '成功' ? 'bg-success' : result === '失败' ? 'bg-danger' : 'bg-warning'}">
+                            ${result}
+                        </span>
+                    </td>
+                    <td>${count}</td>
+                    <td>${(count / stats.total * 100).toFixed(1)}%</td>
+                    <td>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar ${result === '成功' ? 'bg-success' : result === '失败' ? 'bg-danger' : 'bg-warning'}"
+                                 role="progressbar" style="width: ${(count / stats.total * 100).toFixed(1)}%"></div>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        } else {
+            resultTableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">暂无数据</td></tr>';
+        }
+    }
+
+    // 更新科室表格
+    const deptTableBody = document.querySelector('#departmentTable tbody');
+    if (deptTableBody) {
+        if (stats.by_department && Object.keys(stats.by_department).length > 0) {
+            deptTableBody.innerHTML = Object.entries(stats.by_department).map(([dept, data]) => `
+                <tr>
+                    <td>${dept}</td>
+                    <td>${data.count || 0}</td>
+                    <td>${(data.success_rate * 100).toFixed(1)}%</td>
+                    <td>${(data.denial_rate * 100).toFixed(1)}%</td>
+                </tr>
+            `).join('');
+        } else {
+            deptTableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">暂无数据</td></tr>';
+        }
+    }
+}
+
+// 导出 CSV
+function exportCSV() {
+    fetch('/api/get_statistics')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const stats = data.data;
+                let csvContent = '医保申诉统计数据报告\n';
+                csvContent += `生成时间,${new Date().toISOString().slice(0,19).replace('T',' ')}\n\n`;
+
+                csvContent += '汇总统计\n';
+                csvContent += `总案例数,${stats.total || 0}\n`;
+                csvContent += `申诉成功率,${stats.success_rate || 0}%\n\n`;
+
+                csvContent += '拒付类型分布\n';
+                csvContent += '类型,数量\n';
+                if (stats.by_type) {
+                    for (const [type, count] of Object.entries(stats.by_type)) {
+                        csvContent += `${type},${count}\n`;
+                    }
+                }
+                csvContent += '\n';
+
+                csvContent += '申诉结果分布\n';
+                csvContent += '结果,数量\n';
+                if (stats.by_result) {
+                    for (const [result, count] of Object.entries(stats.by_result)) {
+                        csvContent += `${result},${count}\n`;
+                    }
+                }
+                csvContent += '\n';
+
+                csvContent += '月份趋势\n';
+                csvContent += '月份,申诉数量\n';
+                if (stats.monthly) {
+                    for (const [month, count] of Object.entries(stats.monthly)) {
+                        csvContent += `${month},${count}\n`;
+                    }
+                }
+                csvContent += '\n';
+
+                csvContent += '科室统计\n';
+                csvContent += '科室,申诉数量,成功率,拒付率\n';
+                if (stats.by_department) {
+                    for (const [dept, data] of Object.entries(stats.by_department)) {
+                        csvContent += `${dept},${data.count || 0},${(data.success_rate * 100).toFixed(1)}%,${(data.denial_rate * 100).toFixed(1)}%\n`;
+                    }
+                }
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `医保申诉统计_${new Date().toISOString().slice(0,10)}.csv`;
+                link.click();
+                showSuccess('CSV 导出成功');
+            }
+        })
+        .catch(error => showError('CSV 导出失败: ' + error.message));
+}
+
+// 导出 Excel
+function exportExcel() {
+    fetch('/api/get_statistics')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const stats = data.data;
+                let htmlContent = `<!DOCTYPE html>
+<html xmlns:x="urn:schemas-microsoft-com:office:excel">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+        th { background-color: #f0f0f0; font-weight: bold; }
+        h2 { color: #0d6efd; }
+    </style>
+</head>
+<body>
+    <h2>医保申诉统计报告</h2>
+    <p>生成时间: ${new Date().toLocaleString('zh-CN')}</p>
+
+    <h3>汇总统计</h3>
+    <table>
+        <tr><td>总案例数</td><td>${stats.total || 0}</td></tr>
+        <tr><td>申诉成功率</td><td>${stats.success_rate || 0}%</td></tr>
+    </table>
+
+    <h3>拒付类型分布</h3>
+    <table>
+        <tr><th>类型</th><th>数量</th></tr>
+        ${Object.entries(stats.by_type || {}).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}
+    </table>
+
+    <h3>申诉结果分布</h3>
+    <table>
+        <tr><th>结果</th><th>数量</th></tr>
+        ${Object.entries(stats.by_result || {}).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}
+    </table>
+
+    <h3>月份趋势</h3>
+    <table>
+        <tr><th>月份</th><th>申诉数量</th></tr>
+        ${Object.entries(stats.monthly || {}).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}
+    </table>
+
+    <h3>科室统计</h3>
+    <table>
+        <tr><th>科室</th><th>申诉数量</th><th>成功率</th><th>拒付率</th></tr>
+        ${Object.entries(stats.by_department || {}).map(([k, v]) => `<tr><td>${k}</td><td>${v.count || 0}</td><td>${(v.success_rate * 100).toFixed(1)}%</td><td>${(v.denial_rate * 100).toFixed(1)}%</td></tr>`).join('')}
+    </table>
+</body>
+</html>`;
+
+                const blob = new Blob([htmlContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `医保申诉统计_${new Date().toISOString().slice(0,10)}.xls`;
+                link.click();
+                showSuccess('Excel 导出成功');
+            }
+        })
+        .catch(error => showError('Excel 导出失败: ' + error.message));
+}
+
+// 颜色生成器（用于饼图）
+function getColor(index) {
+    const colors = [
+        '#0d6efd', '#198754', '#dc3545', '#ffc107', '#6610f2',
+        '#0dcaf0', '#fd7e14', '#20c997', '#e83e8c', '#6c757d'
+    ];
+    return colors[index % colors.length];
+}
+</script>
+{% endblock %}

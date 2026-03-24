@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "case_id": "TEST-001",
+      "patient_name": "",
+      "patient_id": "",
+      "denial_notice_id": "",
+      "denial_type": "材料不全",
+      "denial_reason": "测试",
+      "denial_amount": 0.0,
+      "appeal_result": "成功",
+      "appeal_date": "2024-01-15",
+      "evidence_provided": [],
+      "argument_summary": "",
+      "appeal_steps": [],
+      "reviewer": "",
+      "notes": "",
+      "related_rules": [],
+      "appeal_document_path": "",
+      "create_time": "2026-03-24 10:11:20",
+      "update_time": "2026-03-24 10:11:20"
+    }
+  ]
+}
